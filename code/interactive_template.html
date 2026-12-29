@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圭表与二十四节气 · Three.js 互动演示</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eef3fa; --bg-glow:#d8e6f8; --panel:#ffffff; --panel-head:#f2f7fd; --line:#d3dfee; --line-strong:#b6c9e2;
+  --text:#1b2a40; --muted:#5b708c; --gold:#b9770c; --gold-hi:#e5a628; --cyan:#0d7f99; --coral:#cf4a3c; --green:#1d8a5a;
+  --btn-bg:#f2f6fc; --btn-hover:#e3edf9; --btn-border:#c4d5ea; --btn-text:#2c425e;
+  --hud-bg:rgba(255,255,255,.88); --hud-border:#cbd9eb; --hud-text:#263c58; --code-bg:#edf3fb;
+  --scene-space:#dfeafa; --scene-ground:#eef4fb;
+  --stars:#7f9dc4; --orbit:#c78d21; --ecl-disc:#9ab8e0; --spoke-major:#a2b8d6; --spoke-minor:#cddcee;
+  --term-major:#1d8a5a; --term-minor:#7f9bbd; --ecl-label:#a56b10;
+  --base:#c3d2e5; --board:#f7fafe; --channel:#d2deee; --blade:#3a80c4;
+  --shadow:#1d3557; --shadow-op:.46; --sun-txt:#a56600; --ray:#d18d1c;
+  --tick-major:#c94538; --tick-minor:#6e8bb0; --tick-out:#cf4a3c; --tick-old:#2f7fb8;
+  --chart-bg:#ffffff; --chart-grid:#dfe8f4; --chart-axis:#a5b9d2; --chart-label:#5b708c;
+  --chart-curve:#b9770c; --chart-old:#2f7fb8; --chart-cur:#cf4a3c;
+  --sprite-main:#243b5a; --sprite-muted:#4d6584; --sprite-major:#1d7a52; --sprite-sun:#a56600; --sprite-ice:#1d6e90;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080e1d; --bg-glow:#182848; --panel:#111a30; --panel-head:#16223c; --line:#273754; --line-strong:#345078;
+  --text:#eaf1fb; --muted:#97abc9; --gold:#f6c453; --gold-hi:#f6c453; --cyan:#5fd3e6; --coral:#ff7d6b; --green:#6fd6a3;
+  --btn-bg:#17233e; --btn-hover:#24385e; --btn-border:#345078; --btn-text:#c9d8ee;
+  --hud-bg:rgba(8,14,29,.76); --hud-border:#2d4368; --hud-text:#c9d8ee; --code-bg:#1d2c49;
+  --scene-space:#070d1d; --scene-ground:#0b1428;
+  --stars:#a9c4ee; --orbit:#d8a03b; --ecl-disc:#2b3f6b; --spoke-major:#3b5585; --spoke-minor:#2a4068;
+  --term-major:#6fd6a3; --term-minor:#5b7fae; --ecl-label:#f0c170;
+  --base:#2e466b; --board:#d6e2ee; --channel:#5b7194; --blade:#4a8fc9;
+  --shadow:#0a1020; --shadow-op:.86; --sun-txt:#ffd97a; --ray:#ffd05a;
+  --tick-major:#d1493e; --tick-minor:#6b87ad; --tick-out:#ff7d6b; --tick-old:#4b86b4;
+  --chart-bg:#0e172c; --chart-grid:#243554; --chart-axis:#4d668c; --chart-label:#8aa2c2;
+  --chart-curve:#f6c453; --chart-old:#4b86b4; --chart-cur:#ff7d6b;
+  --sprite-main:#e9f0fa; --sprite-muted:#8fa7c8; --sprite-major:#a6f0c8; --sprite-sun:#ffd97a; --sprite-ice:#a9e6ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,var(--bg-glow) 0%,var(--bg) 65%);color:var(--text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1500px;margin:0 auto;padding:22px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.7rem;letter-spacing:.03em;color:var(--text)}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--cyan);border-radius:20px;padding:5px 13px;font-size:.8rem;font-weight:700}
+.theme-sel{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:600}
+.theme-sel select{padding:5px 10px;font-size:.8rem}
+.bar{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.bar-title{font-size:.82rem;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:9px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.terms{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px}
+.terms button{background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--btn-text);border-radius:7px;padding:7px 2px;font-size:.8rem;cursor:pointer;transition:.15s;white-space:nowrap}
+.terms button:hover{background:var(--btn-hover)}
+.terms button.active{background:linear-gradient(180deg,var(--gold-hi),#d48a1c);color:#231706;border-color:var(--gold-hi);font-weight:800;box-shadow:0 0 14px rgba(229,166,40,.35)}
+.terms button.major{border-color:var(--line-strong);font-weight:700}
+.terms button.active.major{box-shadow:0 0 18px rgba(229,166,40,.55)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
+.row label{font-size:.85rem;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;min-width:220px;accent-color:var(--gold-hi);cursor:pointer}
+button.ctrl,select,input[type=number]{background:var(--btn-bg);color:var(--text);border:1px solid var(--btn-border);border-radius:8px;padding:7px 12px;font-size:.86rem;font-family:inherit}
+button.ctrl{cursor:pointer;font-weight:700}
+button.ctrl:hover{background:var(--btn-hover)}
+button.ctrl.play{background:var(--btn-bg);border-color:var(--cyan);color:var(--cyan);min-width:96px}
+input[type=number]{width:82px}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;background:var(--panel-head);border-bottom:1px solid var(--line);font-size:.92rem;font-weight:700}
+.panel-head small{color:var(--muted);font-weight:400;font-size:.78rem}
+.canvasbox{position:relative;height:465px}
+.canvasbox canvas{display:block;width:100%;height:100%;cursor:grab}
+.canvasbox canvas:active{cursor:grabbing}
+.hud{position:absolute;left:12px;bottom:12px;right:12px;background:var(--hud-bg);backdrop-filter:blur(6px);border:1px solid var(--hud-border);border-radius:10px;padding:8px 12px;font-size:.8rem;color:var(--hud-text);pointer-events:none;line-height:1.6}
+.hud b{color:var(--gold)}
+.hud .warn{color:var(--coral);font-weight:700}
+.readouts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .k{font-size:.76rem;color:var(--muted)}
+.card .v{font-size:1.32rem;font-weight:800;color:var(--text);margin-top:3px;white-space:nowrap}
+.card .v small{font-size:.75rem;color:var(--muted);font-weight:400;margin-left:3px}
+.card.hl .v{color:var(--gold)}
+.card.red .v{color:var(--coral)}
+.lower{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.chartbox{padding:14px 16px}
+.chartbox canvas{width:100%;height:250px;display:block;cursor:crosshair}
+.notes{padding:14px 18px;font-size:.88rem;color:var(--text)}
+.notes h3{margin:0 0 8px;color:var(--cyan);font-size:1rem}
+.notes p{margin:.55em 0}
+.notes b{color:var(--text)}
+.notes code{background:var(--code-bg);padding:1px 6px;border-radius:4px;color:var(--gold);font-family:ui-monospace,Menlo,monospace}
+.notes table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.notes th,.notes td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left}
+.notes th{color:var(--muted);font-weight:700}
+.notes td.num{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:20px;color:var(--muted);font-size:.78rem;text-align:center}
+@media(max-width:1080px){.stage,.lower{grid-template-columns:1fr}.terms{grid-template-columns:repeat(12,1fr)}.readouts{grid-template-columns:repeat(3,1fr)}.canvasbox{height:380px}}
+@media(max-width:620px){.terms{grid-template-columns:repeat(6,1fr)}.readouts{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>圭表与二十四节气 <span>· Three.js 互动演示</span></h1>
+    <p class="sub">左边是地球绕太阳的黄道公转，右边是正午圭表测影——拖动节气或城市，看天上的位置如何变成地上的刻度</p>
+  </div>
+  <div class="head-right">
+    <span class="badge">黄赤交角 23.4393° · 表高可调 · 影子实时计算</span>
+    <label class="theme-sel" for="themeSel">主题
+      <select id="themeSel" aria-label="切换页面主题">
+        <option value="light" selected>☀ 浅色</option>
+        <option value="dark">☾ 深色</option>
+        <option value="system">◐ 跟随系统</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="bar-title"><span>① 选一个节气（太阳在黄道上每走 15° 就是一个节气）</span><span id="termHint">可拖动下方滑块连续观察</span></div>
+  <div class="terms" id="termButtons"></div>
+  <div class="row">
+    <button class="ctrl play" id="playBtn">▶ 播放公转</button>
+    <label for="lamSlider">太阳黄经 λ</label>
+    <input type="range" id="lamSlider" min="0" max="360" step="0.25" value="90">
+    <span id="lamLabel" style="min-width:96px;color:var(--gold);font-weight:700">夏至 90°</span>
+    <label>速度</label>
+    <select id="speedSel"><option value="6">慢（1 年 60 秒）</option><option value="15" selected>中（1 年 24 秒）</option><option value="30">快（1 年 12 秒）</option></select>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-title"><span>② 换一座城市 / 改表高，看刻度怎么重排</span><span>公式：L = H · tan(φ − δ)</span></div>
+  <div class="row">
+    <label for="citySel">城市</label>
+    <select id="citySel">
+      <option value="beijing" selected>北京（39.9042°N, 116.4074°E）</option>
+      <option value="dengfeng">登封·阳城（34.4°N, 113.133°E）</option>
+      <option value="shanghai">上海（31.23°N, 121.474°E）</option>
+      <option value="guangzhou">广州（23.129°N, 113.264°E）</option>
+      <option value="haikou">海口（20.044°N, 110.199°E）</option>
+      <option value="harbin">哈尔滨（45.803°N, 126.535°E）</option>
+      <option value="custom">自定义</option>
+    </select>
+    <label>纬度 φ <input type="number" id="phiIn" min="-60" max="66" step="0.001" value="39.9042">°N</label>
+    <label>经度 λ<sub>地</sub> <input type="number" id="lonIn" min="70" max="140" step="0.001" value="116.4074">°E</label>
+    <label>表高 H <input type="number" id="hIn" min="30" max="140" step="1" value="80">mm</label>
+    <label style="cursor:pointer"><input type="checkbox" id="oldTicks"> 叠加原版等距刻度</label>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="panel">
+    <div class="panel-head"><span>🌍 太空视角：太阳、地球公转与黄道</span><small>拖拽旋转 · 滚轮缩放</small></div>
+    <div class="canvasbox"><canvas id="cvSpace"></canvas><div class="hud" id="hudSpace"></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span>📏 地面视角：正午圭表测影</span><small>南面受光 · 北面成影 · 拖拽旋转</small></div>
+    <div class="canvasbox"><canvas id="cvGnomon"></canvas><div class="hud" id="hudGnomon"></div></div>
+  </div>
+</div>
+
+<div class="readouts">
+  <div class="card hl"><div class="k">当前节气</div><div class="v" id="roTerm">夏至</div></div>
+  <div class="card"><div class="k">太阳黄经 λ</div><div class="v" id="roLam">90.0°<small>黄道位置</small></div></div>
+  <div class="card"><div class="k">太阳赤纬 δ</div><div class="v" id="roDec">+23.44°<small>直射纬度</small></div></div>
+  <div class="card"><div class="k">正午太阳高度 α</div><div class="v" id="roAlt">73.54°</div></div>
+  <div class="card red"><div class="k">正午影长 L</div><div class="v" id="roLen">23.64<small>mm</small></div></div>
+  <div class="card"><div class="k">真太阳时正午</div><div class="v" id="roNoon">12:16<small>北京时间</small></div></div>
+</div>
+
+<div class="lower">
+  <div class="panel chartbox">
+    <div class="panel-head" style="margin:-14px -16px 12px"><span>影长随太阳黄经的变化曲线</span><small>点击曲线可直接跳转 · 蓝虚线为原版等距刻度</small></div>
+    <canvas id="chart"></canvas>
+  </div>
+  <div class="panel notes">
+    <h3>背后的三步计算</h3>
+    <p><b>1. 黄道与赤纬：</b>地球自转轴斜 23.4393°，太阳在黄道上的黄经为 λ 时，赤纬 <code>δ = arcsin(sin 23.4393° · sin λ)</code>。夏至 λ=90°、秋分 180°、冬至 270°。</p>
+    <p><b>2. 正午高度：</b>当地纬度 φ，太阳正午高度 <code>α = 90° − φ + δ</code>（太阳在正南时）。</p>
+    <p><b>3. 影长：</b>直角三角形 <code>L = H / tan α = H · tan(φ − δ)</code>。若 φ &lt; δ（北回归线以南的夏天），L 为负，影子朝南！</p>
+    <h3 style="margin-top:14px">为什么太阳在表的南侧、影子在北侧？</h3>
+    <p>在北半球（只要纬度 φ &gt; 太阳赤纬 δ，北京全年如此），正午太阳总位于<b>正南天空</b>。阳光从南上方沿直线射向竖直的「表」，被表挡住的光线在北侧的「圭」上留下影子。把<b>太阳 → 表顶 → 影尖</b>连起来恰好是一条直线，这是光的<b>直线传播</b>，并不是折射。图中太阳画在表南侧仅作<b>方向示意</b>，不代表真实距离和大小比例。</p>
+    <h3 style="margin-top:14px">北京刻度对照（φ=39.9042°，H=80 mm，y₀=70.2 mm）</h3>
+    <table>
+      <thead><tr><th>节气</th><th class="num">δ (°)</th><th class="num">影长 L (mm)</th><th class="num">3MF Y (mm)</th><th class="num">原版 Y (mm)</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>数据与《一根竿子量出四季》科普文、《圭表-北京刻度计算表.csv》、《圭表-北京版-39.9N.3mf》一致 · 节气日期按常见年份约略给出 · 拖动 3D 视图可自由观察</footer>
+</div>
+
+<script>/*__THREE_INLINE__*/</script>
+<script>
+(function(){
+'use strict';
+const DEG=Math.PI/180, EPS=23.4393*DEG;
+const TERMS=['立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒'];
+const MAJOR=new Set([0,3,6,9,12,15,18,21]);
+// 立春 λ=315°, 每节气 +15°（春分 0/360, 夏至 90, 秋分 180, 冬至 270）
+const LAM_OF={}; TERMS.forEach((t,i)=>LAM_OF[t]=(315+15*i)%360);
+const Y0=70.2, BOARD_LEN=186.6, OLD_LAST_Y=85.4+12.233*12;
+
+let state={lam:90, phi:39.9042, lon:116.4074, H:80, playing:false, speed:15, oldTicks:false};
+const $=id=>document.getElementById(id);
+const cssv=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const chex=k=>parseInt(cssv(k).replace('#',''),16);
+const cnum=k=>parseFloat(cssv(k));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// 主题：默认浅色，可切深色 / 跟随系统
+const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+let themeMode='light';
+try{const saved=localStorage.getItem('guibiao-theme'); if(saved&&['light','dark','system'].includes(saved))themeMode=saved}catch(e){}
+const effectiveTheme=()=>themeMode==='system'?(mqDark.matches?'dark':'light'):themeMode;
+const declOf=lam=>Math.asin(Math.sin(EPS)*Math.sin(lam*DEG))/DEG;
+const LOf=(phi,H,dec)=>H*Math.tan((phi-dec)*DEG);
+const EoT=N=>{const B=2*Math.PI*(N-81)/364; return 9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B)};
+const TERM_DAYS=[[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]];
+function trueNoon(lam){
+  // 以最近节气日期估算年积日，仅用于演示真太阳时正午
+  const idx=clamp(Math.round((lam-90)/15),0,12);
+  const [m,d]=TERM_DAYS[idx];
+  const N=Math.round(new Date(Date.UTC(2026,m-1,d) - Date.UTC(2026,0,1))/86400000)+1;
+  let min=12+(120-state.lon)*4/60-EoT(N)/60;
+  let hh=Math.floor(min), mm=Math.round((min-hh)*60);
+  if(mm===60){hh++;mm=0}
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+function nearestTerm(lam){
+  let best=0, bd=999;
+  TERMS.forEach((t,i)=>{let d=Math.abs(((lam-LAM_OF[t]+540)%360)-180); if(d<bd){bd=d;best=i}});
+  return TERMS[best];
+}
+function fmtDec(d){return (d>=0?'+':'')+d.toFixed(2)+'°'}
+
+/* ---------- 通用文字贴图（支持主题色变量） ---------- */
+const themedSprites=[]; // {sp, text, opt}
+function makeLabelTexture(text,opt={}){
+  const fs=opt.fontSize||38, weight=opt.weight||'600';
+  const font=`${weight} ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  const c=document.createElement('canvas'), ctx=c.getContext('2d');
+  ctx.font=font; const w=Math.ceil(ctx.measureText(text).width+28);
+  c.width=w; c.height=Math.ceil(fs*1.45);
+  ctx.font=font; ctx.textBaseline='middle';
+  if(opt.bg){ctx.fillStyle=opt.bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(2,2,w-4,c.height-4,10):ctx.rect(2,2,w-4,c.height-4);ctx.fill()}
+  ctx.fillStyle=opt.colorVar?cssv(opt.colorVar):(opt.color||'#e9f0fa');
+  ctx.fillText(text,14,c.height/2);
+  const tex=new THREE.CanvasTexture(c); tex.minFilter=THREE.LinearFilter;
+  tex.userData={w,h:c.height,s:opt.scale||0.008};
+  return tex;
+}
+function textSprite(text,opt={}){
+  const tex=makeLabelTexture(text,opt);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:opt.depthTest!==false}));
+  sp.scale.set(tex.userData.w*tex.userData.s,tex.userData.h*tex.userData.s,1);
+  if(opt.colorVar && opt.register!==false)themedSprites.push({sp,text,opt});
+  return sp;
+}
+function setSpriteText(sp,text,opt={}){
+  const old=sp.material.map;
+  const tex=makeLabelTexture(text,opt);
+  sp.material.map=tex; sp.scale.set(tex.userData.w*tex.userData.s,tex.userData.h*tex.userData.s,1);
+  if(old)old.dispose();
+}
+function refreshThemedSprites(){
+  themedSprites.forEach(({sp,text,opt})=>setSpriteText(sp,text,opt));
+}
+function line(points,color,opacity=1,dashed=false){
+  const g=new THREE.BufferGeometry().setFromPoints(points);
+  const m=dashed?new THREE.LineDashedMaterial({color,transparent:opacity<1,opacity,dashSize:.28,gapSize:.2})
+             :new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});
+  const o=new THREE.Line(g,m); if(dashed)o.computeLineDistances(); return o;
+}
+
+/* ---------- 简易轨道相机 ---------- */
+function orbitCamera(canvas,cam,target,r0,theta0,phi0){
+  let r=r0,theta=theta0,phi=phi0,drag=false,px=0,py=0;
+  function upd(){
+    cam.position.set(target.x+r*Math.sin(phi)*Math.sin(theta),target.y+r*Math.cos(phi),target.z+r*Math.sin(phi)*Math.cos(theta));
+    cam.lookAt(target);
+  }
+  canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;theta-=(e.clientX-px)*0.007;phi=clamp(phi-(e.clientY-py)*0.006,0.12,1.52);px=e.clientX;py=e.clientY;upd()});
+  canvas.addEventListener('pointerup',()=>drag=false);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();r=clamp(r*(1+Math.sign(e.deltaY)*0.08),r0*0.45,r0*2.2);upd()},{passive:false});
+  upd(); return {update:upd};
+}
+
+/* ================= 左：太空 / 黄道场景 ================= */
+const cvS=$('cvSpace');
+const renS=new THREE.WebGLRenderer({canvas:cvS,antialias:true});
+renS.setPixelRatio(Math.min(devicePixelRatio,2));
+const sceneS=new THREE.Scene(); sceneS.background=new THREE.Color(0xdfeafa);
+const camS=new THREE.PerspectiveCamera(42,1,0.1,300);
+const camCtrlS=orbitCamera(cvS,camS,new THREE.Vector3(0,0,0),34,0.55,0.92);
+sceneS.add(new THREE.AmbientLight(0xdce8fa,.5)); // 让地球背光面在浅色主题下也可辨认
+
+// 星空
+const stars=(function(){
+  const n=900, pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const r=70+Math.random()*90,u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);
+    pos[i*3]=r*s*Math.cos(a);pos[i*3+1]=r*u;pos[i*3+2]=r*s*Math.sin(a)}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0x7f9dc4,size:.38,transparent:true,opacity:.75}));
+  sceneS.add(pts); return pts;
+})();
+// 黄道面与轨道
+const R=9.2;
+const eclipticDisc=new THREE.Mesh(new THREE.CircleGeometry(R+1.2,96),new THREE.MeshBasicMaterial({color:0x9ab8e0,transparent:true,opacity:.16,side:THREE.DoubleSide}));
+eclipticDisc.rotation.x=-Math.PI/2; sceneS.add(eclipticDisc);
+const eclipticRing=new THREE.Mesh(new THREE.TorusGeometry(R,.045,8,160),new THREE.MeshBasicMaterial({color:0xc78d21,transparent:true,opacity:.85})).rotateX(Math.PI/2);
+sceneS.add(eclipticRing);
+const spokes=[];
+for(let a=0;a<360;a+=15){
+  const r=a*DEG, p=[new THREE.Vector3(2.4*Math.cos(r),0,-2.4*Math.sin(r)),new THREE.Vector3((R+.6)*Math.cos(r),0,-(R+.6)*Math.sin(r))];
+  const o=line(p,0xa2b8d6,a%90===0?.55:.22); sceneS.add(o); spokes.push({o,major:a%90===0});
+}
+// 太阳 + 光晕
+const sun=new THREE.Mesh(new THREE.SphereGeometry(1.45,40,32),new THREE.MeshBasicMaterial({color:0xffd05a})); sceneS.add(sun);
+(function(){
+  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+  const gr=x.createRadialGradient(128,128,10,128,128,126); gr.addColorStop(0,'rgba(255,215,110,.95)');gr.addColorStop(.35,'rgba(255,180,60,.38)');gr.addColorStop(1,'rgba(255,150,30,0)');
+  x.fillStyle=gr;x.fillRect(0,0,256,256);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  sp.scale.set(9,9,1); sceneS.add(sp);
+})();
+const sunLabel=textSprite('太阳',{fontSize:44,colorVar:'--sprite-sun',scale:.012}); sunLabel.position.set(0,2.4,0); sceneS.add(sunLabel);
+sceneS.add(new THREE.PointLight(0xffe3a8,1.4,0));
+// 24 节气轨位标记（地球在该节气时的位置）
+const termDots=[];
+TERMS.forEach((t,i)=>{
+  const lam=LAM_OF[t]*DEG;
+  const x=-R*Math.cos(lam), z=R*Math.sin(lam);
+  const major=MAJOR.has(i);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(major?.16:.09,12,10),
+    new THREE.MeshBasicMaterial({color:major?0x1d8a5a:0x7f9bbd})); dot.position.set(x,0,z); sceneS.add(dot);
+  termDots.push({dot,major});
+  const sp=textSprite(t,{fontSize:major?44:34,colorVar:major?'--sprite-major':'--sprite-muted',scale:major?0.0115:0.0092,depthTest:false});
+  sp.position.set(x*1.19,0.45,z*1.19); sceneS.add(sp);
+});
+const eclLabel=textSprite('黄道面（地球公转轨道面）',{fontSize:34,colorVar:'--ecl-label',scale:.009}); eclLabel.position.set(6.8,-1.4,-7.2); sceneS.add(eclLabel);
+
+// 地球（轴倾斜 23.4393°，天赤道随轴倾斜）
+const earthAxis=new THREE.Vector3(0,Math.cos(EPS),-Math.sin(EPS)).normalize();
+const tiltGroup=new THREE.Group();
+tiltGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),earthAxis);
+sceneS.add(tiltGroup);
+const earthGroup=new THREE.Group(); sceneS.add(earthGroup); earthGroup.add(tiltGroup);
+function earthTexture(){
+  const c=document.createElement('canvas'); c.width=512;c.height=256; const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#153969');g.addColorStop(.5,'#1c6db0');g.addColorStop(1,'#12345e');
+  x.fillStyle=g;x.fillRect(0,0,512,256);
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;
+  for(let y=32;y<256;y+=32){x.beginPath();x.moveTo(0,y);x.lineTo(512,y);x.stroke()}
+  for(let xx=0;xx<512;xx+=42){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,256);x.stroke()}
+  x.fillStyle='#3b9c6e';
+  const blobs=[[90,80,44,26],[150,145,38,34],[245,72,58,30],[285,150,32,42],[365,95,46,28],[420,175,30,20],[55,190,26,16]];
+  blobs.forEach(([bx,by,rx,ry])=>{x.beginPath();x.ellipse(bx,by,rx,ry,.3,0,Math.PI*2);x.fill()});
+  x.fillStyle='rgba(240,248,255,.85)';x.fillRect(0,0,512,12);x.fillRect(0,244,512,12);
+  return new THREE.CanvasTexture(c);
+}
+const earth=new THREE.Mesh(new THREE.SphereGeometry(.9,40,32),new THREE.MeshStandardMaterial({map:earthTexture(),roughness:.75,metalness:.05}));
+tiltGroup.add(earth);
+// 天赤道面与自转轴（随倾角）
+const eqRing=new THREE.Mesh(new THREE.TorusGeometry(1.42,.03,8,72),new THREE.MeshBasicMaterial({color:0x5fd3e6,transparent:true,opacity:.9}));
+eqRing.rotation.x=Math.PI/2; tiltGroup.add(eqRing);
+const eqDisc=new THREE.Mesh(new THREE.CircleGeometry(1.42,64),new THREE.MeshBasicMaterial({color:0x5fd3e6,transparent:true,opacity:.12,side:THREE.DoubleSide}));
+eqDisc.rotation.x=-Math.PI/2; tiltGroup.add(eqDisc);
+const axisLine=line([new THREE.Vector3(0,-2.1,0),new THREE.Vector3(0,2.1,0)],0xff9a76,.95);
+tiltGroup.add(axisLine);
+const nPole=textSprite('北极',{fontSize:30,colorVar:'--sprite-sun',scale:.007}); nPole.position.set(0,2.45,0); tiltGroup.add(nPole);
+// 阳光连线（每帧更新）
+const sunRayGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const sunRay=new THREE.Line(sunRayGeo,new THREE.LineDashedMaterial({color:0xd18d1c,dashSize:.35,gapSize:.22,transparent:true,opacity:.85}));
+sceneS.add(sunRay);
+const rayLabel=textSprite('太阳光',{fontSize:30,colorVar:'--sprite-sun',scale:.0075}); sceneS.add(rayLabel);
+const earthLabel=textSprite('地球',{fontSize:34,colorVar:'--sprite-ice',scale:.008}); sceneS.add(earthLabel);
+
+/* ================= 右：圭表场景 ================= */
+const cvG=$('cvGnomon');
+const renG=new THREE.WebGLRenderer({canvas:cvG,antialias:true});
+renG.setPixelRatio(Math.min(devicePixelRatio,2));
+const sceneG=new THREE.Scene(); sceneG.background=new THREE.Color(0xeef4fb);
+const camG=new THREE.PerspectiveCamera(40,1,0.1,200);
+const camCtrlG=orbitCamera(cvG,camG,new THREE.Vector3(0,3.2,8.5),29,2.55,1.05);
+sceneG.add(new THREE.AmbientLight(0x9cb8e0,.75));
+const dirLight=new THREE.DirectionalLight(0xffe1a8,1.0); sceneG.add(dirLight);
+
+const S=0.1; // 1 world unit = 10 mm
+const Z0=(Y0-66.48)*S; // 表南侧受光面距板南端 ≈ 0.372（对应 3MF Y0=70.2 mm）
+const BLADE_T=0.22;    // 表片厚度（world unit）
+const BOARD_TOP=1.05;
+// 底板
+const base=new THREE.Mesh(new THREE.BoxGeometry(6.4,.55,BOARD_LEN*S+.4),
+  new THREE.MeshStandardMaterial({color:0xc3d2e5,roughness:.7}));
+base.position.set(0,BOARD_TOP-.32,BOARD_LEN*S/2); sceneG.add(base);
+// 刻度板（稍窄、抬高）
+const scaleBoard=new THREE.Mesh(new THREE.BoxGeometry(5.8,.25,BOARD_LEN*S),
+  new THREE.MeshStandardMaterial({color:0xf7fafe,roughness:.65}));
+scaleBoard.position.set(0,BOARD_TOP-.125,BOARD_LEN*S/2); sceneG.add(scaleBoard);
+// 中央读数窗槽
+const channel=new THREE.Mesh(new THREE.BoxGeometry(1.35,.06,BOARD_LEN*S-1.4),
+  new THREE.MeshStandardMaterial({color:0xd2deee,roughness:.8}));
+channel.position.set(0,BOARD_TOP+.01,BOARD_LEN*S/2+.1); sceneG.add(channel);
+// 南北方向标注（+Z = 北 / 圭延伸方向，-Z = 南 / 太阳所在方向）
+const southTag=textSprite('南侧 · 正午太阳在此（表受光面）',{fontSize:30,colorVar:'--sprite-muted',scale:.0125});
+southTag.position.set(-3.9,BOARD_TOP+.35,-2.1); sceneG.add(southTag);
+const northTag=textSprite('北侧 · 影子延伸方向（圭）',{fontSize:30,colorVar:'--sprite-muted',scale:.0125});
+northTag.position.set(-3.9,BOARD_TOP+.35,16.8); sceneG.add(northTag);
+// 竖直表片（南侧受光面位于 z = Z0，高度随 H 变化）
+const bladeMat=new THREE.MeshStandardMaterial({color:0x3a80c4,roughness:.45,metalness:.12});
+const blade=new THREE.Mesh(new THREE.BoxGeometry(3.8,8,BLADE_T),bladeMat);
+sceneG.add(blade);
+const bladeTopLine=line([new THREE.Vector3(-1.9,0,0),new THREE.Vector3(1.9,0,0)],0xf6c453,.95); sceneG.add(bladeTopLine);
+// 表片投在圭面上的暗带（宽度与表片相当）+ 影长测量虚线与影尖
+const shadowQuad=new THREE.Mesh(new THREE.PlaneGeometry(3.75,1),
+  new THREE.MeshBasicMaterial({color:0x1d3557,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}));
+shadowQuad.rotation.x=-Math.PI/2; sceneG.add(shadowQuad);
+const shadowLine=line([new THREE.Vector3(),new THREE.Vector3()],0xcf4a3c,.9,true); sceneG.add(shadowLine);
+const tipDot=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshBasicMaterial({color:0xcf4a3c})); sceneG.add(tipDot);
+const tipLabel=textSprite('',{fontSize:40,color:'#fff',bg:'rgba(180,55,45,.92)',scale:.0155}); sceneG.add(tipLabel);
+// 太阳图标 + 唯一一条连续直线光线（太阳 → 表顶 → 影尖）
+const sunG=new THREE.Mesh(new THREE.SphereGeometry(.42,20,16),new THREE.MeshBasicMaterial({color:0xffd05a})); sceneG.add(sunG);
+const rayG=line([new THREE.Vector3(),new THREE.Vector3()],0xd18d1c,.95,true); sceneG.add(rayG);
+const topDot=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xf6c453})); sceneG.add(topDot);
+const sunGTag=textSprite('正午太阳（南天 · 方向示意）',{fontSize:36,colorVar:'--sprite-sun',scale:.0105}); sceneG.add(sunGTag);
+const rayTag=textSprite('阳光沿直线传播',{fontSize:28,colorVar:'--sprite-sun',scale:.0085}); sceneG.add(rayTag);
+// 动态刻度组
+let tickGroup=new THREE.Group(); sceneG.add(tickGroup);
+let oldTickGroup=new THREE.Group(); sceneG.add(oldTickGroup);
+function clearGroup(g){while(g.children.length){const o=g.children.pop(); if(o.geometry)o.geometry.dispose(); if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}}}
+function rebuildTicks(){
+  clearGroup(tickGroup); clearGroup(oldTickGroup);
+  const Hcm=state.H, phi=state.phi;
+  // 13 个节气刻度（夏至→冬至）
+  for(let k=0;k<=12;k++){
+    const lam=90+15*k, dec=declOf(lam), L=LOf(phi,Hcm,dec);
+    const z=Z0+L*S;
+    const inside=z<=BOARD_LEN*S-.1 && z>=-.1;
+    const tname=['夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'][k];
+    const major=(k%3===0);
+    const tick=line([new THREE.Vector3(-(major?2.2:1.75),BOARD_TOP+.02,z),new THREE.Vector3((major?2.2:1.75),BOARD_TOP+.02,z)],
+                    chex(inside?(major?'--tick-major':'--tick-minor'):'--tick-out'), .95);
+    tickGroup.add(tick);
+    if(major){
+      const sp=textSprite(tname,{fontSize:44,colorVar:inside?'--sun-txt':'--tick-out',scale:.0125,register:false});
+      sp.position.set(3.9,BOARD_TOP+.4,Math.max(-.4,Math.min(BOARD_LEN*S+.6,z)));
+      tickGroup.add(sp);
+    }
+    // 原版等距刻度（y = 85.4 + 12.233k），换算到当前板坐标
+    if(state.oldTicks){
+      const zOld=(85.4+12.233*k-66.48)*S;
+      const ot=line([new THREE.Vector3(-2.6,BOARD_TOP+.055,zOld),new THREE.Vector3(-1.1,BOARD_TOP+.055,zOld)],chex('--tick-old'),.85);
+      oldTickGroup.add(ot);
+      const osp=textSprite(tname,{fontSize:24,colorVar:'--tick-old',scale:.0052,register:false});
+      osp.position.set(-3.5,BOARD_TOP+.32,zOld); oldTickGroup.add(osp);
+    }
+  }
+  oldTickGroup.visible=state.oldTicks;
+}
+// 用几何更新线段
+function setLine(l,p1,p2){l.geometry.setFromPoints([p1,p2]);l.computeLineDistances&&l.computeLineDistances()}
+
+/* ================= 影长曲线图 ================= */
+const chart=$('chart'), cctx=chart.getContext('2d');
+function drawChart(){
+  const dpr=Math.min(devicePixelRatio,2), W=chart.clientWidth, H=chart.clientHeight;
+  chart.width=W*dpr; chart.height=H*dpr; cctx.setTransform(dpr,0,0,dpr,0,0);
+  const x0=48,x1=W-16,y0=18,y1=H-32;
+  cctx.clearRect(0,0,W,H);
+  cctx.fillStyle=cssv('--chart-bg');cctx.fillRect(0,0,W,H);
+  const phi=state.phi,Hgt=state.H;
+  // y 范围：按全年影长（含可能负值）
+  let mn=0,mx=10;
+  for(let l=0;l<=360;l+=3){const L=LOf(phi,Hgt,declOf(l));mn=Math.min(mn,L);mx=Math.max(mx,L)}
+  mn=Math.floor(mn/20)*20-10; mx=Math.ceil(mx/20)*20+10;
+  const X=l=>x0+(x1-x0)*l/360, Y=v=>y1-(y1-y0)*(v-mn)/(mx-mn);
+  function grid(){
+    cctx.strokeStyle=cssv('--chart-grid');cctx.lineWidth=1;cctx.fillStyle=cssv('--chart-label');cctx.font='11px sans-serif';cctx.textAlign='right';
+    for(let v=Math.ceil(mn/40)*40;v<=mx;v+=40){const y=Y(v);cctx.beginPath();cctx.moveTo(x0,y);cctx.lineTo(x1,y);cctx.stroke();cctx.fillText(v+'',x0-6,y+4)}
+    if(mn<0&&mx>0){cctx.strokeStyle=cssv('--chart-axis');cctx.beginPath();cctx.moveTo(x0,Y(0));cctx.lineTo(x1,Y(0));cctx.stroke()}
+    cctx.textAlign='center';
+    [[0,'春分'],[90,'夏至'],[180,'秋分'],[270,'冬至'],[360,'春分']].forEach(([l,t])=>{
+      cctx.strokeStyle=cssv('--chart-grid');cctx.beginPath();cctx.moveTo(X(l),y0);cctx.lineTo(X(l),y1);cctx.stroke();
+      cctx.fillStyle=cssv('--chart-label');cctx.fillText(t,X(l),H-11);cctx.fillText(l+'°',X(l),y0-5);
+    });
+  }
+  grid();
+  // 原版等距刻度（只对应夏至→冬至 λ∈[90,270]，换算成等效影长 y_old-70.2）
+  cctx.save();cctx.setLineDash([6,5]);cctx.strokeStyle=cssv('--chart-old');cctx.lineWidth=2;cctx.beginPath();
+  for(let l=90;l<=270;l+=2){const v=(85.4+12.233*(l-90)/15)-70.2; l===90?cctx.moveTo(X(l),Y(v)):cctx.lineTo(X(l),Y(v))}
+  cctx.stroke();cctx.restore();
+  // 真实影长曲线
+  cctx.strokeStyle=cssv('--chart-curve');cctx.lineWidth=3;cctx.beginPath();
+  for(let l=0;l<=360;l+=1){const v=LOf(phi,Hgt,declOf(l)); l===0?cctx.moveTo(X(l),Y(v)):cctx.lineTo(X(l),Y(v))}
+  cctx.stroke();
+  // 当前点
+  const cur=LOf(phi,Hgt,declOf(state.lam));
+  cctx.strokeStyle=cssv('--chart-cur');cctx.globalAlpha=.75;cctx.lineWidth=1.5;cctx.beginPath();cctx.moveTo(X(state.lam),y0);cctx.lineTo(X(state.lam),y1);cctx.stroke();
+  cctx.globalAlpha=1;cctx.fillStyle=cssv('--chart-cur');cctx.beginPath();cctx.arc(X(state.lam),Y(cur),6,0,Math.PI*2);cctx.fill();
+  cctx.fillStyle=cssv('--chart-cur');cctx.font='bold 12px sans-serif';cctx.textAlign='left';
+  cctx.fillText(cur.toFixed(1)+' mm',Math.min(X(state.lam)+10,x1-70),clamp(Y(cur)-10,y0+12,y1-6));
+  // 图例
+  cctx.textAlign='left';cctx.font='11px sans-serif';
+  cctx.fillStyle=cssv('--chart-curve');cctx.fillText('━ 真实影长 H·tan(φ−δ)',x0+8,y0+14);
+  cctx.fillStyle=cssv('--chart-old');cctx.fillText('┄ 原版等距刻度（等效影长）',x0+8,y0+30);
+}
+chart.addEventListener('click',e=>{
+  const r=chart.getBoundingClientRect(), x0=48,x1=r.width-16;
+  const l=clamp((e.clientX-r.left-x0)/(x1-x0)*360,0,360);
+  setLam(l);
+});
+
+/* ================= 界面与联动更新 ================= */
+function buildTermButtons(){
+  const box=$('termButtons'); box.innerHTML='';
+  TERMS.forEach((t,i)=>{
+    const b=document.createElement('button'); b.textContent=t;
+    if(MAJOR.has(i))b.classList.add('major');
+    b.onclick=()=>setLam(LAM_OF[t]); box.appendChild(b);
+  });
+}
+function buildCompareTable(){
+  const body=$('cmpBody'); body.innerHTML='';
+  for(let k=0;k<=12;k++){
+    const lam=90+15*k, dec=declOf(lam), L=LOf(state.phi,state.H,dec);
+    const tn=['夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'][k];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${tn}</td><td class="num">${dec.toFixed(2)}</td><td class="num">${L.toFixed(2)}</td><td class="num">${(Y0+L).toFixed(2)}</td><td class="num">${(85.4+12.233*k).toFixed(2)}</td>`;
+    body.appendChild(tr);
+  }
+}
+function update(){
+  const lam=state.lam, dec=declOf(lam), phi=state.phi, Hgt=state.H;
+  const alpha=90-phi+dec, L=LOf(phi,Hgt,dec), term=nearestTerm(lam);
+  // 按钮高亮
+  [...$('termButtons').children].forEach((b,i)=>b.classList.toggle('active',b.textContent===term));
+  $('lamSlider').value=lam; $('lamLabel').textContent=`${term} ${lam.toFixed(0)}°`;
+  // 读数卡片
+  $('roTerm').textContent=term;
+  $('roLam').innerHTML=`${lam.toFixed(1)}°<small>黄道</small>`;
+  $('roDec').innerHTML=`${fmtDec(dec)}<small>直射纬度</small>`;
+  $('roAlt').textContent=alpha.toFixed(2)+'°';
+  $('roLen').innerHTML=(L<0?'−':'')+Math.abs(L).toFixed(2)+'<small>mm '+(L<0?'朝南':'朝北')+'</small>';
+  $('roNoon').innerHTML=trueNoon(lam)+'<small>北京时间</small>';
+  // 左：地球位置
+  const lr=lam*DEG, ex=-R*Math.cos(lr), ez=R*Math.sin(lr);
+  earthGroup.position.set(ex,0,ez);
+  setLine(sunRay,new THREE.Vector3(ex,0,ez),new THREE.Vector3(0,0,0));
+  rayLabel.position.set(ex*.5,.45,ez*.5);
+  earthLabel.position.set(ex, -1.7, ez);
+  const facing = Math.sin(lr)*Math.sin(EPS)>0 ? '北极倾向太阳（北半球夏半年）' : '北极背离太阳（北半球冬半年）';
+  $('hudSpace').innerHTML=`太阳黄经 <b>${lam.toFixed(1)}°</b> · 赤纬 <b>${fmtDec(dec)}</b>（直射 ${fmtDec(dec)} 纬度）｜${facing}<br>地轴始终倾斜 <b>23.44°</b>；地球绕黄道公转一周 = 一个回归年，24 节气各占 15°。`;
+  // 右：表高、太阳方向、连续直线光线与影子
+  // 坐标约定：+Y 向上，+Z 向北（圭延伸方向），−Z 向南（正午太阳所在方向）
+  const h=Hgt*S;
+  blade.scale.y=h/8; blade.position.set(0,BOARD_TOP+h/2,Z0+BLADE_T/2); // 受光面（南面）位于 z=Z0
+  bladeTopLine.position.set(0,BOARD_TOP+h,Z0);
+  const a=alpha*DEG;
+  // 从表顶指向太阳的单位向量：(0, sin α, −cos α)
+  // φ>δ 时 cos α>0 → −cos α<0（太阳在正南）；φ<δ 时 cos α<0 → 太阳偏北
+  const dir=new THREE.Vector3(0,Math.sin(a),-Math.cos(a));
+  const top=new THREE.Vector3(0,BOARD_TOP+h,Z0);            // 投下影子的表顶南沿
+  const tip=new THREE.Vector3(0,BOARD_TOP,Z0+L*S);          // 影尖（北侧，L<0 时在南侧）
+  const sunPos=top.clone().addScaledVector(dir,3.8);        // 太阳为方向示意，非真实距离
+  sunG.position.copy(sunPos);
+  sunGTag.position.copy(sunPos).add(new THREE.Vector3(0,.95,0));
+  // 太阳 → 表顶 → 影尖：同一条直线（光沿直线传播，不是折射）
+  setLine(rayG,sunPos,tip);
+  rayTag.position.copy(sunPos).lerp(top,.52).add(new THREE.Vector3(1.5,.35,0));
+  topDot.position.copy(top);
+  dirLight.position.copy(sunPos); // 地面场景的光照方向与太阳一致
+  const len=Math.abs(L*S);
+  shadowQuad.scale.set(1,Math.max(len,.001),1);
+  shadowQuad.position.set(0,BOARD_TOP+.055,Z0+L*S/2);
+  shadowQuad.visible=len>.01;
+  setLine(shadowLine,new THREE.Vector3(0,BOARD_TOP+.07,Z0),tip);
+  shadowLine.visible=len>.01;
+  tipDot.position.copy(tip).add(new THREE.Vector3(0,.06,0));
+  tipLabel.position.copy(tip).add(new THREE.Vector3(0,1.35,2.7+Math.min(len*.12,.8)));
+  setSpriteText(tipLabel,`${term} ${Math.abs(L).toFixed(1)}mm`,
+    {fontSize:40,color:'#fff',bg:L<0?'rgba(160,70,140,.95)':'rgba(180,55,45,.95)',scale:.0155});
+  let warn='';
+  if(Math.abs(L)>BOARD_LEN+Z0/S-Y0 && L>0) warn=`<span class="warn">⚠ 冬至影长超出刻度板！需加长圭或降低表高</span>`;
+  if(L<0) warn=`<span class="warn">⚠ 太阳在头顶偏北，影子落到表的南侧（圭需向南延伸）</span>`;
+  const sideNote=(phi>dec)?'太阳位于正南天空，影子投向北侧':(phi<dec?'太阳偏北，影子投向南侧':'太阳直射头顶，影子近乎为零');
+  $('hudGnomon').innerHTML=`${phi.toFixed(3)}°N，表高 <b>${Hgt.toFixed(0)} mm</b> · ${sideNote}，太阳高度 <b>${alpha.toFixed(2)}°</b> → 影长 <b>${Math.abs(L).toFixed(2)} mm</b><br>`
+    +`太阳—表顶—影尖在同一直线上（光沿直线传播，不是折射）；太阳图标仅作方向示意，非真实距离与比例。<br>`
+    +`${warn||`影尖落在距表南面 ${(Y0+Math.abs(L)).toFixed(2)} mm 处；刻线按 L = H·tan(φ−δ) 非等距排布。`}`;
+  drawChart();
+}
+function setLam(v){state.lam=((v%360)+360)%360; update()}
+
+/* ================= 控件事件 ================= */
+$('playBtn').onclick=()=>{state.playing=!state.playing;$('playBtn').textContent=state.playing?'⏸ 暂停':'▶ 播放公转'};
+$('lamSlider').oninput=e=>setLam(parseFloat(e.target.value));
+$('speedSel').onchange=e=>state.speed=parseFloat(e.target.value);
+$('oldTicks').onchange=e=>{state.oldTicks=e.target.checked;rebuildTicks()};
+const CITIES={beijing:[39.9042,116.4074],dengfeng:[34.4,113.133],shanghai:[31.23,121.474],
+  guangzhou:[23.129,113.264],haikou:[20.044,110.199],harbin:[45.803,126.535]};
+$('citySel').onchange=e=>{
+  const v=e.target.value;
+  if(CITIES[v]){state.phi=CITIES[v][0];state.lon=CITIES[v][1];$('phiIn').value=state.phi;$('lonIn').value=state.lon}
+  rebuildTicks();buildCompareTable();update();
+};
+function onInput(){state.phi=parseFloat($('phiIn').value)||39.9042;state.lon=parseFloat($('lonIn').value)||116.4074;
+  state.H=clamp(parseFloat($('hIn').value)||80,30,140);$('citySel').value='custom';rebuildTicks();buildCompareTable();update()}
+$('phiIn').oninput=onInput; $('lonIn').oninput=onInput; $('hIn').oninput=onInput;
+
+/* ================= 主题切换 ================= */
+function applyTheme(){
+  const eff=effectiveTheme();
+  document.documentElement.dataset.theme=eff;
+  $('themeSel').value=themeMode;
+  sceneS.background.setHex(chex('--scene-space'));
+  sceneG.background.setHex(chex('--scene-ground'));
+  stars.material.color.setHex(chex('--stars'));
+  eclipticDisc.material.color.setHex(chex('--ecl-disc'));
+  eclipticRing.material.color.setHex(chex('--orbit'));
+  spokes.forEach(({o,major})=>o.material.color.setHex(chex(major?'--spoke-major':'--spoke-minor')));
+  termDots.forEach(({dot,major})=>dot.material.color.setHex(chex(major?'--term-major':'--term-minor')));
+  sunRay.material.color.setHex(chex('--ray'));
+  base.material.color.setHex(chex('--base'));
+  scaleBoard.material.color.setHex(chex('--board'));
+  channel.material.color.setHex(chex('--channel'));
+  blade.material.color.setHex(chex('--blade'));
+  bladeTopLine.material.color.setHex(chex('--gold-hi'));
+  shadowQuad.material.color.setHex(chex('--shadow'));
+  shadowQuad.material.opacity=cnum('--shadow-op');
+  shadowLine.material.color.setHex(chex('--chart-cur'));
+  tipDot.material.color.setHex(chex('--chart-cur'));
+  rayG.material.color.setHex(chex('--ray'));
+  refreshThemedSprites();
+  rebuildTicks();
+  drawChart();
+}
+$('themeSel').onchange=e=>{
+  themeMode=e.target.value;
+  try{localStorage.setItem('guibiao-theme',themeMode)}catch(err){}
+  applyTheme();
+};
+if(mqDark.addEventListener)mqDark.addEventListener('change',()=>{if(themeMode==='system')applyTheme()});
+
+/* ================= 尺寸与动画 ================= */
+function resize(){
+  const sS=cvS.parentElement.getBoundingClientRect(), sG=cvG.parentElement.getBoundingClientRect();
+  renS.setSize(sS.width,sS.height,false);camS.aspect=sS.width/sS.height;camS.updateProjectionMatrix();
+  renG.setSize(sG.width,sG.height,false);camG.aspect=sG.width/sG.height;camG.updateProjectionMatrix();
+  drawChart();
+}
+window.addEventListener('resize',resize);
+buildTermButtons();applyTheme();buildCompareTable();resize();update();
+let last=performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt=Math.min((now-last)/1000,.1); last=now;
+  if(state.playing){setLam(state.lam+state.speed*dt)}
+  earth.rotation.y+=dt*.4;
+  renS.render(sceneS,camS); renG.render(sceneG,camG);
+}
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

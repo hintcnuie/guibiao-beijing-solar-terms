@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一根竿子量出四季 —— 圭表科普</title><style>
+:root{--ink:#223348;--muted:#5f7083;--accent:#b7791f;--blue:#2f6b9e;--red:#bf453a;--bg:#f8f6f1;--card:#ffffff;--line:#e2e8ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.82;font-size:16.5px}
+main{max-width:900px;margin:0 auto;padding:48px 26px 80px;background:var(--card);box-shadow:0 4px 36px rgba(31,54,80,.07)}
+p.sub{color:#5f7083;margin-top:0;font-size:1.05rem}
+h1{font-size:2.15rem;line-height:1.35;margin:0 0 6px;color:#18304b;letter-spacing:.02em}
+h2{font-size:1.42rem;margin:2.3em 0 .7em;padding-left:14px;border-left:4px solid var(--accent);color:#18304b}
+h3{font-size:1.12rem;margin:1.7em 0 .6em;color:#274f76}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed #cfd9e3;margin:2.2em 0}
+strong{color:#16364d}
+blockquote{margin:1.2em 0;padding:14px 18px;background:#f3f7fb;border-left:4px solid var(--blue);border-radius:0 8px 8px 0;color:#39536d;font-size:.96em}
+ul,ol{padding-left:1.45em;margin:.7em 0}
+li{margin:.35em 0}
+code{background:#eef3f8;padding:1px 6px;border-radius:4px;font-size:.9em;color:#24527a}
+.formula{text-align:center;margin:1.1em 0;padding:14px 16px;background:#f4f8fc;border:1px solid #dce7f1;border-radius:10px;font-family:"Times New Roman",Georgia,serif;font-size:1.16rem;color:#1b4265;font-weight:600;letter-spacing:.02em}
+.math{font-family:Georgia,serif;color:#1b4265;font-weight:600;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:1.1em 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.55}
+th{background:#eaf1f8;color:#1d3f60;font-weight:700;text-align:left;padding:9px 10px;border-bottom:2px solid #c8d9ea;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #e6edf4}
+tbody tr:nth-child(even){background:#fafcfe}
+.fig{margin:1.4em 0;text-align:center}
+.fig svg{width:100%;height:auto;max-width:720px}
+nav.toc{background:#f4f7fa;border:1px solid #dde7f0;border-radius:12px;padding:16px 22px;margin:26px 0 8px;font-size:.94rem}
+nav.toc b{color:#1d3f60;display:block;margin-bottom:6px}
+nav.toc a{color:#2f6b9e;text-decoration:none;margin-right:14px;line-height:2}
+nav.toc a:hover{text-decoration:underline}
+.tag{display:inline-block;background:#fbf0dc;color:#9a6113;border:1px solid #eccf9c;border-radius:20px;padding:2px 11px;font-size:.8rem;font-weight:700;margin-bottom:10px}
+footer{margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media print{body{background:#fff}main{box-shadow:none;padding:0}nav.toc{display:none}}
+</style></head>
+<body><main><span class="tag">小学生 · 中学生科普 ｜ 附 3D 打印北京版参数</span>
+<h1>一根竿子量出四季</h1>
+<p class="sub">——从「立竿见影」到北京版二十四节气圭表</p>
+<nav class="toc"><b>目录（点标题跳转）</b>
+<a href="#s1">一、影子会变魔术</a><a href="#s2">二、古人用圭表做了什么</a><a href="#s3">三、三千年的接力</a>
+<a href="#s4">四、背后的数学</a><a href="#s5">五、为什么这个 3D 打印件测不准</a><a href="#s6">六、换一座城市怎么改</a>
+<a href="#s7">七、实例：北京圭表</a><a href="#s8">八、把地球和影子连起来看</a></nav>
+<blockquote><strong>阅读地图</strong>：第 1–2 节小学生就能读懂，动手做一做就能学会；第 3 节讲三千年的故事；第 4–7 节需要一点三角形和三角函数，适合中学生，也可以和爸爸妈妈一起照着算。文末配有一个可以自己拖动的 Three.js 互动网页，把「地球绕太阳转」和「圭表上的影子」连在一起看。</blockquote>
+<hr>
+<h2 id="s1">一、影子会变魔术</h2>
+<p>夏天中午站在太阳下，影子短短一小团；冬天同样的时间，影子却拉得长长的。你有没有想过：<strong>影子为什么会在一年里变长变短？</strong></p>
+<p>再仔细一点观察：一天里，早晨和傍晚影子最长，中午最短；而一年里，<strong>冬至</strong>那天中午影子最长，<strong>夏至</strong>那天中午影子最短，从冬至到夏至慢慢变短，再从夏至到冬至慢慢变长，周而复始。</p>
+<p>古人没有温度计、没有日历 App，却靠这个「影子魔术」知道了季节轮换，还定出了至今仍在使用的<strong>二十四节气</strong>。2016 年 11 月 30 日，「二十四节气——中国人通过观察太阳周年运动而形成的时间知识体系及其实践」被列入联合国教科文组织<strong>人类非物质文化遗产代表作名录</strong>。</p>
+<p>工具其实简单到不可思议：一根竖直的竿子，加一把平铺在地上的尺子。</p>
+<ul><li><strong>表</strong>：垂直立于地面的直杆（可以立竿，也可以用铜柱、石柱）。</li><li><strong>圭</strong>：从表脚向<strong>正北</strong>水平铺开、刻有刻度的长尺。</li></ul>
+<p>合起来就叫 <strong>圭表</strong>。正午太阳在正南方（北半球中纬度），影子正好沿着圭向北伸，读一读影尖落在哪个刻度上，就知道今天太阳「走到哪儿了」。</p>
+<figure class="fig"><svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圭表结构示意图">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef5ff"/><stop offset="1" stop-color="#fdfaf2"/></linearGradient>
+  <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#d4892a"/></marker>
+</defs>
+<rect width="720" height="270" rx="14" fill="url(#sky)" stroke="#d9e3ee"/>
+<circle cx="120" cy="52" r="26" fill="#f6b942"/><g stroke="#f6b942" stroke-width="2.5" stroke-linecap="round">
+<line x1="120" y1="12" x2="120" y2="20"/><line x1="120" y1="84" x2="120" y2="92"/><line x1="80" y1="52" x2="88" y2="52"/><line x1="152" y1="52" x2="160" y2="52"/>
+<line x1="92" y1="24" x2="98" y2="30"/><line x1="142" y1="74" x2="148" y2="80"/><line x1="148" y1="24" x2="142" y2="30"/><line x1="98" y1="74" x2="92" y2="80"/></g>
+<text x="120" y="112" text-anchor="middle" font-size="14" fill="#a86b17" font-weight="600">太阳（正南天空）</text>
+<line x1="146" y1="62" x2="272" y2="132" stroke="#d4892a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ar)"/>
+<line x1="146" y1="44" x2="272" y2="62" stroke="#e7c98a" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="268" y="202" width="390" height="18" rx="3" fill="#c9d8e8" stroke="#7996b3" stroke-width="1.5"/>
+<rect x="268" y="62" width="12" height="140" rx="3" fill="#356c9b" stroke="#1f4c73" stroke-width="1.5"/>
+<rect x="280" y="202" width="132" height="7" fill="#4a4a4a" opacity="0.72"/>
+<circle cx="412" cy="205.5" r="5" fill="#d1493e"/>
+<text x="274" y="50" font-size="15" font-weight="700" fill="#1f4c73">表（竖直标杆）</text>
+<text x="420" y="192" font-size="14" font-weight="700" fill="#b53a30">影尖</text>
+<text x="335" y="238" font-size="15" font-weight="700" fill="#3c5975">圭（水平刻度尺，指向正北）</text>
+<text x="235" y="222" font-size="14" font-weight="700" fill="#1c4c78">← 南</text>
+<text x="655" y="222" font-size="14" font-weight="700" fill="#1c4c78">北 →</text>
+<line x1="282" y1="62" x2="282" y2="202" stroke="#356c9b" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="282" y1="150" x2="272" y2="150" stroke="#356c9b"/>
+<text x="252" y="155" font-size="13" fill="#356c9b">H</text>
+<line x1="282" y1="220" x2="412" y2="220" stroke="#b53a30" stroke-width="1.5"/>
+<line x1="282" y1="215" x2="282" y2="225" stroke="#b53a30"/><line x1="412" y1="215" x2="412" y2="225" stroke="#b53a30"/>
+<text x="347" y="256" text-anchor="middle" font-size="14" fill="#b53a30">影长 L = H × tan(φ − δ)</text>
+<g fill="#7996b3">
+<line x1="320" y1="202" x2="320" y2="212" stroke-width="1.5"/><line x1="360" y1="202" x2="360" y2="212" stroke-width="1.5"/>
+<line x1="460" y1="202" x2="460" y2="212" stroke-width="1.5"/><line x1="520" y1="202" x2="520" y2="212" stroke-width="1.5"/>
+<line x1="580" y1="202" x2="580" y2="212" stroke-width="1.5"/><line x1="640" y1="202" x2="640" y2="212" stroke-width="1.5"/></g>
+</svg></figure>
+<h3>动手小实验：铅笔圭表</h3>
+<ol><li>找一块硬纸板，用胶带把一支铅笔竖直粘在纸板<strong>南端</strong>，粘之前用手机水平仪或悬垂线确认铅笔是竖直的。</li><li>用指南针（或手机指南针）让纸板长边指向<strong>南北</strong>，铅笔在南、尺子向北延伸。</li><li>在中午前后每隔 5 分钟描一次影尖的位置，画出一条线：最短的那一点就是当天的「正午」，量出铅笔脚到它的距离。</li><li>每隔一周记录一次，画一张「日期—影长」曲线，你会亲眼看到冬至和夏至的两个拐点。</li></ol>
+<blockquote><strong>注意</strong>：手机指南针指向的是地磁北，与真正的地理正北可能差几度；想更准，可以按《考工记》的老办法：以表为圆心在地上画一个圆，上午影尖与圆相交处点一个点，下午影尖再次与圆相交处点一个点，两点的<strong>中点方向</strong>就是正南北。</blockquote>
+<hr>
+<h2 id="s2">二、古人用圭表做了什么？</h2>
+<h3>1. 定方向</h3>
+<p>《周礼·考工记》说「置槷以县，眡以景……昼参诸日中之景，夜考之极星，以正朝夕」：先用水把地面找平，立表挂垂线，白天看日影、夜里看北极星，就能定出正南北。营建都城、盖房子、修农田水渠，第一步都是「正方向」。</p>
+<h3>2. 定冬至、夏至，量出一「岁」有多长</h3>
+<p>正午影子最长的一天是冬至，最短的一天是夏至。连续测许多年的冬至，数一数两次冬至之间隔了多少天，就得到<strong>回归年</strong>（古人叫「岁实」）的长度：约 <strong>365.2422 天</strong>。这正是「一年 365 天又约 5 小时 49 分」的来历，也是农历设置闰月的依据。</p>
+<h3>3. 分出四季与二十四节气</h3>
+<p>把冬至到夏至、夏至到冬至各分成若干等份，就得到四季和节气。后来人们把太阳在黄道上每走 <strong>15°</strong> 定为一个节气，一共 24 个：立春、雨水、惊蛰、春分、清明、谷雨、立夏、小满、芒种、夏至、小暑、大暑、立秋、处暑、白露、秋分、寒露、霜降、立冬、小雪、大雪、冬至、小寒、大寒。</p>
+<p>其中夏至、冬至影长取极值；春分、秋分太阳直射赤道，昼夜等长；「四立」平分四季。节气告诉农民什么时候播种、灌溉、收割，所以《尚书·尧典》说「期三百有六旬有六日，以闰月定四时成岁」——这就是「<strong>观象授时</strong>」。</p>
+<h3>4. 定「地中」与测量大地</h3>
+<p>《周礼·地官·大司徒》记载：「以土圭之法测土深，正日景，以求地中……日至之景，尺有五寸，谓之地中。」东汉郑众、郑玄注解说：立 <strong>八尺</strong>之表，夏至正午影长刚好 <strong>一尺五寸</strong>的地方，就是「地中」。西周初年周公营建东都洛阳时，在古阳城（今河南登封告成镇）立表测影，这里后来被称为「天地之中」，「中国」一词也和「土中、地中」的观念有关。</p>
+<p>今天登封还留着两处著名的圭表遗迹：<strong>唐代周公测景台</strong>（723 年太史监南宫说重建的石表石圭，高约 1.96 米，合唐尺八尺）和相距仅十余米的<strong>元代观星台</strong>（郭守敬主持建造，石圭「量天尺」长 31.19 米）。</p>
+<hr>
+<h2 id="s3">三、三千年的接力：科学家与历法</h2>
+<p>圭表看起来朴素，却是中国古代天文学「靠测影起家」的核心仪器。一代代科学家不断把表加高、把影测细，用实测数据修正历法。</p>
+<div class="tablewrap"><table><thead><tr><th>时代</th><th>人物</th><th>代表历法 / 成就</th><th>与圭表的关系</th></tr></thead><tbody><tr><td>西周（约前 11 世纪）</td><td>周公（姬旦）</td><td>在阳城「立表测影，求地中」</td><td>传说中立土圭木表；现存石台为唐代重建</td></tr><tr><td>春秋战国</td><td>佚名天文官</td><td>最晚此时已用正午影长定二至；《周髀算经》用勾股定理推算日高日远</td><td>土圭与八尺表配合，「量天尺」之名由此而来</td></tr><tr><td>西汉（前 104 年）</td><td>邓平、落下闳、司马迁</td><td>《太初历》：中国第一部有完整资料传世历法，以正月为岁首，<strong>首次把二十四节气纳入历法</strong>，以「无中气之月」置闰，回归年 365.2502 日</td><td>测影定节气是编历的基础；长安灵台有太初四年造八尺铜表</td></tr><tr><td>南北朝（462 年成、510 年颁行）</td><td>祖冲之</td><td>《大明历》：<strong>首次把「岁差」引入历法</strong>，回归年 365.24281481 日（误差约 50 秒），391 年 144 闰，交点月 27.21223 日（今测 27.21222 日）</td><td>明确提出「用圭表测正午影长以定冬至时刻」的方法</td></tr><tr><td>唐（727 年成、729 年颁行）</td><td>僧一行（张遂）、南宫说</td><td>《大衍历》：「唐历之冠」，组织全国 13 处测影，<strong>推翻「日影千里差一寸」</strong>，实测子午线 1° 约 129.22 千米</td><td>724 年全国测影，以阳城为中心；723 年南宫说重建周公测景台</td></tr><tr><td>南宋（1199 年）</td><td>杨忠辅</td><td>《统天历》：回归年 <strong>365.2425 日</strong>，与今天公历取值相同，早三百多年；并指出回归年在缓慢变短</td><td>基于长期测影与冬至时刻推算</td></tr><tr><td>北宋</td><td>沈括</td><td>《梦溪笔谈》记日影、极星观测；提出只按节气排月份的「十二气历」</td><td>讨论圭表测影与方向误差</td></tr><tr><td>元（1280 年成、1281 年颁行）</td><td>郭守敬、王恂、许衡</td><td>《授时历》：回归年 <strong>365.2425 日</strong>（365 天 5 时 49 分 12 秒，与今测值仅差约 26 秒），废除「上元积年」，创三次差内插法、弧矢割圆术；<strong>沿用约 363 年</strong></td><td>把八尺表加高五倍成<strong>四丈高表</strong>，创小孔成像的<strong>景符</strong>解决「影虚」；主持<strong>四海测验</strong>（27 个观测点，南至北纬 15°、北至北纬 65°），建登封观星台</td></tr></tbody></table></div>
+<h3>三个值得记住的「高能瞬间」</h3>
+<p><strong>祖冲之的「较真」</strong>：他不仅算圆周率，还发现旧历法越用越不准。462 年他写出《大明历》，要求改用新数据，却遭到权臣戴法兴反对，他写下《驳议》据理力争。这部历法直到他去世十年后的 510 年才正式颁行，沿用了约 80 年。</p>
+<p><strong>一行用实测推翻教条</strong>：从《周髀算经》以来，人们相信「南北相距一千里，夏至影长就差一寸」。一行派南宫说等人在全国 13 个地点同时测影、测北极星高度，结果发现这句话「妄矣」——是错的。这是中国历史上第一次大规模天文大地测量，比西方同类测量早了约一千年。</p>
+<p><strong>郭守敬的「高表 + 景符」</strong>：表太矮，影子短、刻度挤，量不准；表加高到四丈，影子变长了，可太阳不是一个点，影子边缘却变得模糊发虚（半影）。郭守敬想了个绝招：在表顶架一根横梁，再拿一片中间只穿一个针孔大小的小铜片「景符」在圭面上来回移动，当太阳、横梁、小孔连成一线时，圭面上就出现横梁清晰的细像——利用的正是<strong>小孔成像</strong>原理。这样测到的是「日心之影」，精度提高到毫米级。今天登封观星台仍能看到高表和 31.19 米长的石圭。</p>
+<blockquote><strong>小考据（别记混）</strong>：① 今天我们看到的「周公测景台」是 <strong>723 年唐代</strong>重建的石台，不是西周原物；② 《周礼》原文只写了土圭长一尺五寸，「八尺之表」是东汉郑众、郑玄的注解；③ 《授时历》的 365.2425 日，早在南宋杨忠辅《统天历》就已取得，郭守敬是<strong>沿用并以实测验证</strong>；④ 《大明历》462 年成历、510 年才颁行，《大衍历》727 年成稿、729 年颁行，《授时历》1280 年制成、1281 年颁行。</blockquote>
+<hr>
+<h2 id="s4">四、背后的数学：为什么影子不是「均匀变短」？</h2>
+<h3>1. 黄道、赤道和 23.44° 的倾斜</h3>
+<p>地球一边自转，一边绕太阳公转。关键的一点：<strong>地球的自转轴是斜的</strong>，和公转轨道面（<strong>黄道面</strong>）的法线夹角约 <strong>23.44°</strong>，这个角叫<strong>黄赤交角</strong>。</p>
+<ul><li>从地球上看，太阳一年里在恒星背景上沿着一条圆环走一圈，这条路径叫<strong>黄道</strong>；黄道与天赤道（地球赤道面延伸到大球）相交于春分点、秋分点，夹角就是 23.44°。</li><li>因为轴是斜的，太阳直射点一年里在<strong>北回归线（23°26′N）</strong>与<strong>南回归线（23°26′S）</strong>之间来回移动。</li><li>太阳离天赤道的角距离叫<strong>太阳赤纬 δ</strong>：夏至 δ = +23.44°，春分/秋分 δ = 0°，冬至 δ = −23.44°。</li></ul>
+<p>把黄道一圈 360° 每 15° 分一格，就是 24 个节气。太阳黄经 λ 与赤纬的关系是：</p>
+<div class="formula">δ = arcsin( sin 23.4393° · sin λ )</div>
+<h3>2. 正午影长公式</h3>
+<p>设当地纬度为 <strong>φ</strong>，表高为 <strong>H</strong>，正午太阳高度为 <strong>α</strong>。在北半球（φ &gt; δ 时，太阳在正南）：</p>
+<div class="formula">α = 90° − φ + δ</div>
+<p>由直角三角形的正切：</p>
+<div class="formula">L = H / tan α = H · tan(φ − δ)</div>
+<p>这就是圭表设计的<strong>全部秘密</strong>。注意公式里有 <strong>tan</strong>：它不是一条直线！当 φ − δ 接近 0°（夏至前后、低纬度地区），影长变化极慢；当冬季太阳很低时，影长陡然拉长。</p>
+<figure class="fig"><svg viewBox="0 0 720 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="黄道、天赤道与太阳赤纬示意图">
+<rect width="720" height="285" rx="14" fill="#f7fafe" stroke="#d9e3ee"/>
+<text x="24" y="32" font-size="16" font-weight="700" fill="#1d3557">黄道与天赤道相交 23.44°：太阳赤纬在 ±23.44° 之间来回移动</text>
+<!-- ecliptic band -->
+<path d="M60,175 Q360,35 660,175" fill="none" stroke="#e0a12b" stroke-width="5"/>
+<path d="M60,175 Q360,235 660,175" fill="none" stroke="#e0a12b" stroke-width="5" stroke-dasharray="6 5" opacity=".55"/>
+<line x1="50" y1="175" x2="670" y2="175" stroke="#4b86b4" stroke-width="3"/>
+<text x="668" y="168" text-anchor="end" font-size="13" fill="#356c9b" font-weight="600">天赤道（δ = 0°）</text>
+<text x="356" y="46" text-anchor="middle" font-size="14" fill="#a86b17" font-weight="700">黄道（太阳一年走的路）</text>
+<circle cx="360" cy="105" r="9" fill="#f6b942" stroke="#a86b17" stroke-width="2"/>
+<circle cx="60" cy="175" r="7" fill="#3f9c72"/><circle cx="660" cy="175" r="7" fill="#3f9c72"/>
+<text x="60" y="200" text-anchor="middle" font-size="13" fill="#2c7856" font-weight="600">春分</text>
+<text x="660" y="200" text-anchor="middle" font-size="13" fill="#2c7856" font-weight="600">秋分</text>
+<text x="360" y="92" text-anchor="middle" font-size="13" fill="#a86b17" font-weight="700">夏至 δ=+23.44°</text>
+<line x1="360" y1="118" x2="360" y2="175" stroke="#d1493e" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="370" y="150" font-size="12" fill="#b53a30">δ</text>
+<!-- winter solstice lower arc marker -->
+<circle cx="360" cy="245" r="7" fill="#4a6fa5"/>
+<text x="360" y="270" text-anchor="middle" font-size="13" fill="#345581" font-weight="700">冬至 δ=−23.44°</text>
+<path d="M60,175 Q360,245 660,175" fill="none" stroke="#4a6fa5" stroke-width="2" stroke-dasharray="2 4" opacity=".45"/>
+<!-- angle annotation -->
+<line x1="60" y1="175" x2="205" y2="133" stroke="#9aa8b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+<path d="M118,175 A58,58 0 0,1 113,158" fill="none" stroke="#a86b17" stroke-width="2"/>
+<text x="122" y="163" font-size="12" fill="#a86b17" font-weight="700">23.44°</text>
+<!-- right small legend -->
+<rect x="470" y="210" width="222" height="58" rx="8" fill="#eef4fb" stroke="#d2e0ee"/>
+<text x="482" y="231" font-size="12.5" fill="#1d3557">太阳直射北回归线 → 北半球</text>
+<text x="482" y="250" font-size="12.5" fill="#1d3557">夏至正午太阳最高、影子最短</text>
+</svg></figure>
+<h3>3. 举个北京的例子</h3>
+<p>北京（天安门附近）φ = 39.9042°N，取表高 H = 80 mm：</p>
+<ul><li>夏至 δ = +23.439°：α = 90 − 39.9042 + 23.439 = <strong>73.535°</strong>，L = 80 × tan(16.465°) = <strong>23.64 mm</strong></li><li>秋分 δ = 0°：α = <strong>50.096°</strong>，L = 80 × tan(39.9042°) = <strong>66.90 mm</strong></li><li>冬至 δ = −23.439°：α = <strong>26.656°</strong>，L = 80 × tan(63.343°) = <strong>159.36 mm</strong></li></ul>
+<p>从夏至到秋分影子只长了 43 mm，从秋分到冬至却长了 92 mm——<strong>后半年「跑」得比前半年快一倍多</strong>。所以刻度绝对不能等距！</p>
+<hr>
+<h2 id="s5">五、拆解这个 3D 打印件：为什么它测不准？</h2>
+<p>我们拿到了 MakerWorld 上的「圭表 24 节气观察工具」原始 3MF（三个打印件：表片「上.stl」、刻度板「下.stl_A」、底板「下.stl_B」），逐三角面解析了它的几何与 26 个刻度组件，发现三个先天问题：</p>
+<p><strong>① 刻度是等距排布的。</strong>原版 13 个节气（夏至→冬至）刻度间距固定为 <strong>12.233 mm</strong>，位置为 85.4 + 12.233k（k = 0…12），总跨度 146.8 mm。可真实影长遵守 L = H·tan(φ−δ)，是非线性的。以下是改成北京参数后，原刻度与正确刻度的偏差：</p>
+<div class="tablewrap"><table><thead><tr><th>节气</th><th>原版刻度 Y (mm)</th><th>北京正确 Y (mm)</th><th>偏差 (mm)</th></tr></thead><tbody><tr><td>夏至</td><td>85.40</td><td>93.84</td><td>−8.44</td></tr><tr><td>大暑</td><td>109.87</td><td>98.93</td><td>+10.94</td></tr><tr><td>处暑</td><td>134.33</td><td>113.51</td><td>+20.82</td></tr><tr><td>白露</td><td>146.56</td><td>124.15</td><td><strong>+22.41</strong></td></tr><tr><td>秋分</td><td>158.80</td><td>137.10</td><td>+21.70</td></tr><tr><td>立冬</td><td>195.50</td><td>189.88</td><td>+5.61</td></tr><tr><td>冬至</td><td>232.20</td><td>229.56</td><td>+2.63</td></tr></tbody></table></div>
+<p>最大能差 <strong>22 mm 以上</strong>——白露时看原刻度，可能读成「秋分」。这跟纬度对不对甚至关系不大：<strong>等距刻度本身就不符合天体运行规律</strong>，作者也回复说「主要是助教用途」。</p>
+<p><strong>② 表片太长、插槽松，容易倾斜。</strong>原表片长 <strong>158.1 mm</strong>，可插在松配合槽里任意改变角度；展示图里倾角从 60° 到 85° 都不一致。表一斜，正午影长公式里的「H」就变了，全部刻度作废。</p>
+<p><strong>③「北京时间 12:00」不等于「当地真太阳时正午」。</strong>中国统一用东八区（中央经线 120°E），北京在 116.4074°E，经度每差 1° 时间差 4 分钟，所以北京平均要晚约 <strong>14 分 22 秒</strong>；再叠加「均时差」（地球公转速度不均与黄赤交角共同造成，全年约 ±16 分钟），北京真太阳时正午在一年中大约落在 <strong>11:58–12:20</strong> 之间，而不是 12:00 整。</p>
+<figure class="fig"><svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="北京真实影长与原版等距刻度对比">
+<rect width="720" height="320" rx="14" fill="#f7fafe" stroke="#d9e3ee"/>
+<text x="24" y="30" font-size="16" font-weight="700" fill="#1d3557">北京（H=80 mm）：真实影长曲线 vs 原版等距刻度</text>
+<g font-size="11.5" fill="#6b7d90">
+<line x1="66" y1="60" x2="66" y2="265" stroke="#a8b7c7"/><line x1="66" y1="265" x2="688" y2="265" stroke="#a8b7c7"/>
+<line x1="66" y1="213" x2="688" y2="213" stroke="#e5ecf3"/><text x="58" y="217" text-anchor="end">40</text>
+<line x1="66" y1="161" x2="688" y2="161" stroke="#e5ecf3"/><text x="58" y="165" text-anchor="end">80</text>
+<line x1="66" y1="109" x2="688" y2="109" stroke="#e5ecf3"/><text x="58" y="113" text-anchor="end">120</text>
+<line x1="66" y1="57" x2="688" y2="57" stroke="#e5ecf3"/><text x="58" y="61" text-anchor="end">160</text>
+<text x="66" y="282" text-anchor="middle">夏至</text><text x="157" y="282" text-anchor="middle">立秋</text>
+<text x="249" y="282" text-anchor="middle">秋分</text><text x="340" y="282" text-anchor="middle">立冬</text>
+<text x="432" y="282" text-anchor="middle">冬至</text>
+<text x="58" y="48" text-anchor="end">mm</text>
+</g>
+<polyline fill="none" stroke="#d1493e" stroke-width="3" points="66,258 100,257 132,253 166,246 199,236 233,224 266,208 299,190 333,171 366,151 400,133 433,119 466,113"/>
+<polyline fill="none" stroke="#4b86b4" stroke-width="2.4" stroke-dasharray="7 5" points="66,230 99,223 132,216 166,209 199,202 233,195 266,188 299,181 333,174 366,167 400,160 433,153 466,146"/>
+<g fill="#d1493e"><circle cx="66" cy="258" r="3.5"/><circle cx="166" cy="246" r="3.5"/><circle cx="266" cy="208" r="3.5"/><circle cx="366" cy="151" r="3.5"/><circle cx="466" cy="113" r="3.5"/></g>
+<rect x="492" y="62" width="205" height="74" rx="8" fill="#eef4fb" stroke="#d2e0ee" font-size="12.5" fill="#1d3557"/>
+<line x1="504" y1="84" x2="532" y2="84" stroke="#d1493e" stroke-width="3"/><text x="540" y="88">真实影长 = H·tan(φ−δ)</text>
+<line x1="504" y1="108" x2="532" y2="108" stroke="#4b86b4" stroke-width="2.4" stroke-dasharray="6 4"/><text x="540" y="112">原版刻度（每节气 12.23 mm）</text>
+<text x="498" y="165" font-size="12.5" fill="#b53a30" font-weight="600">白露附近最大偏差 +22.4 mm</text>
+<text x="498" y="187" font-size="12.5" fill="#1d3557">夏季刻度密、冬季刻度疏，</text>
+<text x="498" y="207" font-size="12.5" fill="#1d3557">等距排布必然读错节气。</text>
+<text x="24" y="308" font-size="11.5" fill="#778899">横坐标按节气顺序等距排列；纵坐标为距表南面的影长 L（mm），原版刻度以 y−70.2 mm 换算作对比。</text>
+</svg></figure>
+<hr>
+<h2 id="s6">六、换一座城市，应该怎么改？</h2>
+<p>同一台圭表搬到不同纬度，刻度必须全部重排；搬到不同经度，正午时刻要重算。方法只有三步：</p>
+<h3>第 1 步：定表高 H 与基准 y₀</h3>
+<ul><li>表越高，影子越长、刻度分得越开，越容易读准；但太高影子边缘会发虚（郭守敬的难题）。</li><li>桌面模型建议 <strong>H = 60–100 mm</strong>；本例取 <strong>H = 80 mm</strong>。</li><li>y₀ 是<strong>表片北侧受光面</strong>在圭上的坐标，也就是「影长 0」的起点（本模型 y₀ = 70.2 mm）。</li></ul>
+<h3>第 2 步：逐个节气算刻度位置</h3>
+<div class="formula">yₖ = y₀ + H·tan(φ − δₖ)， δₖ = arcsin(sin ε·sin λₖ)， λₖ = 90° + 15°·k</div>
+<p>其中 k = 0…12 对应夏至、小暑……冬至，λₖ = 90° + 15°·k 是从春分点起算的真实太阳黄经（夏至 90°、秋分 180°、冬至 270°），ε = 23.4393°。共 13 个位置，冬至到夏至反向对称，合计 24 节气。</p>
+<p><strong>别忘了检查圭够不够长</strong>：令 y_冬至 ≤ 圭的北端坐标。本模型刻度板北端约 253.5 mm，可用长度约 183 mm。若超出，要么<strong>加长圭</strong>，要么<strong>降低表高 H</strong>（刻度整体按新 H 同比例缩短）。</p>
+<div class="tablewrap"><table><thead><tr><th>城市</th><th>纬度 φ</th><th>经度 λ</th><th>夏至影长 (mm)</th><th>秋分影长 (mm)</th><th>冬至影长 (mm)</th><th>用本板能否测冬至？</th></tr></thead><tbody><tr><td>海口</td><td>20.044°N</td><td>110.199°E</td><td>−4.75（影朝南）</td><td>29.19</td><td>75.87</td><td>可以，圭还很宽裕</td></tr><tr><td>广州</td><td>23.129°N</td><td>113.264°E</td><td>−0.43（太阳几乎在头顶）</td><td>34.17</td><td>84.50</td><td>可以</td></tr><tr><td>上海</td><td>31.230°N</td><td>121.474°E</td><td>10.95</td><td>48.51</td><td>112.86</td><td>可以</td></tr><tr><td>登封（阳城）</td><td>34.400°N</td><td>113.133°E</td><td>15.49</td><td>54.78</td><td>127.23</td><td>可以</td></tr><tr><td><strong>北京</strong></td><td><strong>39.9042°N</strong></td><td><strong>116.4074°E</strong></td><td><strong>23.64</strong></td><td><strong>66.90</strong></td><td><strong>159.36</strong></td><td><strong>可以，余量约 24 mm</strong></td></tr><tr><td>哈尔滨</td><td>45.803°N</td><td>126.535°E</td><td>32.91</td><td>82.27</td><td>211.07</td><td><strong>不行</strong>，需加长圭或把表降到约 68 mm</td></tr></tbody></table></div>
+<blockquote><strong>特别提醒</strong>：海口、广州在北回归线以南，夏至前后 δ &gt; φ，正午太阳跑到头顶偏北，影子会<strong>朝南</strong>！这时圭不能只朝北铺，要向南也留一段（或只在 δ &lt; φ 的日子测影）。这也解释了《元史·四海测验》里「南海，北极出地一十五度，夏至景在表南」的记载。</blockquote>
+<h3>第 3 步：算当地「真太阳时正午」</h3>
+<div class="formula">t正午 = 12:00 + (120° − λ) × 4 分钟 − EoT</div>
+<p>其中 EoT 为均时差（分钟），可用近似式 &lt;span class=&quot;math&quot;&gt;EoT ≈ 9.87·sin(2B) − 7.53·cos B − 1.5·sin B&lt;/span&gt;，&lt;span class=&quot;math&quot;&gt;B = 2π(N − 81) / 364&lt;/span&gt;，N 为一年中的第几天。</p>
+<p>更简单的<strong>实操办法</strong>：不用算时间，直接在中午前后缓慢水平转动底座，当影尖正好落在南北中线上、且影长达到全天最小时，就是真太阳时正午，立刻读数。</p>
+<h3>第 4 步：摆放与校准</h3>
+<ul><li>用水平仪把圭面调水平；用指南针或「画圆取中点法」把圭对准<strong>正南北</strong>，表在南、圭向北；</li><li>表必须<strong>竖直</strong>（可用直角靠块、小三角板或手机水平仪检查），北侧贴紧刻度起点；</li><li>在圭面上画一条南北中线，读影尖与中线的交点。</li></ul>
+<hr>
+<h2 id="s7">七、实例：做一台北京地区的圭表</h2>
+<p>我们直接把原 3MF 改造成了 <strong>《圭表-北京版-39.9N.3mf》</strong>（原文件未改动，也<strong>没有上传 MakerWorld</strong>，供你本地打印验证）：</p>
+<ul><li>保留原底板、刻度板外形（60 × 186.6 mm）；</li><li>把表片从 158.1 mm 沿长度缩到 <strong>H = 80 mm</strong>（约原来的 50.6%），并建议打印后增加一个直角靠块固定竖直；</li><li>把刻度板上的 26 个节气文字与刻线组件，按 y = 70.2 + 80·tan(39.9042° − δ) 逐一重排。</li></ul>
+<h3>北京版完整刻度表（表高 80 mm，y₀ = 70.2 mm）</h3>
+<div class="tablewrap"><table><thead><tr><th>节气</th><th>太阳黄经 λ</th><th>赤纬 δ</th><th>正午太阳高度 α</th><th>影长 L (mm)</th><th>3MF 中 Y 坐标 (mm)</th><th>约略日期</th><th>真太阳时正午（北京时间）</th></tr></thead><tbody><tr><td>夏至</td><td>90°</td><td>23.439°</td><td>73.535°</td><td>23.64</td><td>93.84</td><td>6/21</td><td>12:16</td></tr><tr><td>小暑</td><td>105°</td><td>22.596°</td><td>72.691°</td><td>24.93</td><td>95.13</td><td>7/7</td><td>12:19</td></tr><tr><td>大暑</td><td>120°</td><td>20.150°</td><td>70.246°</td><td>28.73</td><td>98.93</td><td>7/22</td><td>12:20</td></tr><tr><td>立秋</td><td>135°</td><td>16.336°</td><td>66.432°</td><td>34.90</td><td>105.10</td><td>8/7</td><td>12:20</td></tr><tr><td>处暑</td><td>150°</td><td>11.472°</td><td>61.568°</td><td>43.31</td><td>113.51</td><td>8/23</td><td>12:17</td></tr><tr><td>白露</td><td>165°</td><td>5.909°</td><td>56.005°</td><td>53.95</td><td>124.15</td><td>9/7</td><td>12:12</td></tr><tr><td>秋分</td><td>180°</td><td>0.000°</td><td>50.096°</td><td>66.90</td><td>137.10</td><td>9/23</td><td>12:06</td></tr><tr><td>寒露</td><td>195°</td><td>−5.909°</td><td>44.187°</td><td>82.30</td><td>152.50</td><td>10/8</td><td>12:01</td></tr><tr><td>霜降</td><td>210°</td><td>−11.472°</td><td>38.624°</td><td>100.13</td><td>170.33</td><td>10/23</td><td>11:58</td></tr><tr><td>立冬</td><td>225°</td><td>−16.336°</td><td>33.760°</td><td>119.68</td><td>189.88</td><td>11/7</td><td>11:58</td></tr><tr><td>小雪</td><td>240°</td><td>−20.150°</td><td>29.945°</td><td>138.87</td><td>209.07</td><td>11/22</td><td>12:01</td></tr><tr><td>大雪</td><td>255°</td><td>−22.596°</td><td>27.500°</td><td>153.68</td><td>223.88</td><td>12/7</td><td>12:07</td></tr><tr><td>冬至</td><td>270°</td><td>−23.439°</td><td>26.656°</td><td>159.36</td><td>229.56</td><td>12/21</td><td>12:13</td></tr></tbody></table></div>
+<p>夏至到小暑两刻度只差 <strong>1.29 mm</strong>，而大雪到冬至差 <strong>5.68 mm</strong>，冬至到上一个节气附近间距可达十几毫米——不均匀，才是正确的样子。</p>
+<h3>打印与实测核对清单</h3>
+<ol><li>用 BambuStudio 或 OrcaSlicer 打开 3MF，三件均为封闭实体（manifold），可直接切片；表片建议竖直打印以保证强度。</li><li>装配后先用直角尺确认表片竖直、北侧紧贴起点 y₀；确认圭面朝正北。</li><li><strong>优先核对秋分（66.9 mm）和冬至（159.4 mm）</strong>：这两个节气影子清晰、特征明显。</li><li>误差预算：表高差 <strong>±2 mm</strong>，冬至读数就偏约 <strong>±4 mm</strong>；表倾斜 5°，冬至影长会偏十几毫米。如果实测系统性偏大或偏小，可按比例微调表高 H 或重新打印刻度板。</li><li>影尖为什么总是有点模糊？因为太阳有约 <strong>0.53°</strong> 的视直径，投下的是本影＋半影。古人测影取「影端中点」，郭守敬用景符取「日心之影」，正是为了对付它。</li></ol>
+<hr>
+<h2 id="s8">八、把地球和影子连起来看</h2>
+<p>配套的单页互动网页《圭表与二十四节气·Three.js 互动演示》把两件事放在同一屏：</p>
+<ul><li><strong>左边：太空视角</strong>——太阳居中，地球沿黄道公转，自转轴始终倾斜 23.44°；24 个节气等分黄道 15°，可以拖动滑块或点节气按钮，看地球走到哪里、北半球倾向太阳还是背离太阳。</li><li><strong>右边：地面视角</strong>——北京圭表正午测影，太阳光线以 α = 90° − φ + δ 的高度角射来，影尖沿圭移动，落在重排后的刻度上；切换城市时，刻度会实时重算，还能看到「哈尔滨冬至影长超出刻度板」「海口夏至影子朝南」等现象。</li></ul>
+<p>建议这样玩一遍：先点「夏至」，看北极朝向太阳、太阳直射北回归线、北京影子最短；再点「秋分」，看太阳直射赤道、昼夜平分、影子 66.9 mm；最后点「冬至」，看北极背向太阳、影子拉到 159.4 mm。然后把自己的城市切进去，做一份「我的节气观测日记」——每周 noon 量一次影长，一年后你就用一根竿子重做了古人三千年前开始的实验。</p>
+<hr>
+<h2 id="s9">参考资料与说明</h2>
+<ul><li>《周礼·地官·大司徒》《考工记·匠人》《尚书·尧典》；《元史·天文志·圭表／景符／四海测验》。</li><li>孙机《中国古代物质文化》；陈遵妫《中国天文学史》；石云里等《2012 西汉夏侯灶墓出土天文仪器新探》。</li><li>河南省文物局《河南观星 6000 年》；科技日报《中国古代天文学的承续与开新》；人民网「致敬冬至」；人民教育出版社《〈大明历〉教学资源》。</li><li>本圭表 3MF 几何与刻度参数来自对 <code>/Users/Think/本地桌面/12/3D/教育/二十四节气/圭表-测量3mf.3mf</code> 的逐部件解析；黄赤交角取 23.4393°（约 23°26′），北京坐标取天安门附近 39.9042°N、116.4074°E。节气日期按常见年份约略给出（每年可差 1 天），真太阳时正午按均时差近似公式计算。</li></ul>
+<footer>本文与《圭表与二十四节气·ThreeJS 互动演示》《圭表-北京刻度计算表.csv》《圭表-北京版-39.9N.3mf》配套使用。</footer>
+</main></body></html>
