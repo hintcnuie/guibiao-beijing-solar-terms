@@ -12,10 +12,14 @@
    足位 83.96（北上面基点）、有效表高 73.17（表顶 z 88.17 − 刻度面 z 15.0），
    夏至 105.59 / 秋分 145.15 / 冬至 229.72；小暑文字错位 88.0 → 100.5。
    （原版 8 条刻线经数值拟合证实为均匀装饰网格，非天文计算值，本重排严格更准。）
-4. 刻度按北京实测基准重排：13 个节气刻线 y = 83.96 + 73.17·tan(39.9042° − δ)，
-   足位 83.96（北上面基点）、有效表高 73.17（表顶 z 88.17 − 刻度面 z 15.0），
-   夏至 105.59 / 秋分 145.15 / 冬至 229.72；小暑文字错位 88.0 → 100.5。
-   （原版 8 条刻线经数值拟合证实为均匀装饰网格，非天文计算值，本重排严格更准。）
+5. 连接与侧字整改：
+   a) 删除与寒露刻字重叠的西列中间螺栓孔（重排后寒露 y=159.24 正压在孔上）；
+   b) 4 个 Ø8 定位销孔改为与中间一致的「Ø4.5 通孔 + Ø8.7 沉头」，B 板对应
+      位置钻通孔，删除 4 个定位销圆柱；共 5×塑料锁紧螺栓从上至下贯穿固定；
+   c) 底座侧壁节气字由「白字凸 0.10mm（小于层高，切片不可见）」改为蓝色齐平
+      嵌字（挖槽 0.57 / 嵌件 0.55，同 A 板刻字工艺），并补上缺失的小寒、大寒、
+      立春：东壁（北→南）小寒·大寒·立春·雨水·惊蛰·春分，西壁（南→北）
+      清明·谷雨·立夏·小满·芒种，24 节气齐全且与刻度面零重复。
 """
 import os, sys, math, zipfile, copy, json
 import xml.etree.ElementTree as ET
@@ -244,37 +248,30 @@ def build_blue_inlay_A():
     solid = poly_extrude(geom, Z_BOT_A, Z_TOP_A + 0.02)  # 顶面与板面几乎齐平，微凸 0.02mm 避免共面刀路冲突
     return geom, solid
 
-# 底座侧面 8 个清晰节气字（白色微凸，其余 8 个非夏至-冬至节气）
-SIDE_LABELS = [
-    ('雨水', 103.0, 139.0, 'R'),
-    ('惊蛰', 140.0, 139.0, 'R'),
-    ('小满', 177.0, 139.0, 'R'),
-    ('芒种', 214.0, 139.0, 'R'),
-    ('春分', 215.0,  78.94, 'L'),
-    ('清明', 177.0,  78.94, 'L'),
-    ('谷雨', 140.0,  78.94, 'L'),
-    ('立夏', 103.0,  78.94, 'L'),
-]
+# 底座侧壁 11 个蓝色嵌字（补全刻度面没有的其余 11 个节气，与表面零重复）
+# 东壁（+X，自北向南）：冬至之后接 小寒·大寒·立春·雨水·惊蛰·春分
+# 西壁（−X，自南向北）：春分之后接 清明·谷雨·立夏·小满·芒种（芒种后回到刻度面夏至）
+SIDE_TERMS_EAST = [('小寒', 244.0), ('大寒', 212.0), ('立春', 180.0), ('雨水', 148.0), ('惊蛰', 116.0), ('春分', 84.0)]
+SIDE_TERMS_WEST = [('清明', 100.0), ('谷雨', 135.0), ('立夏', 170.0), ('小满', 205.0), ('芒种', 240.0)]
+SIDE_TEXT_Z = 6.7     # 文字中心 z（ch=6.8 → z 3.3–10.1，避开顶缘裙边槽 10.13 以上区域）
+SIDE_TEXT_CH = 6.8
 
-def build_white_side_text_B():
-    """底座侧壁 8 个白色微凸节气字（世界坐标），与主体同色并并入主体网格。
-
-    相对外壁凸出 0.10mm、向壁内嵌入 0.03mm，保证与主体布尔合并后牢固、无共面刀路冲突；
-    不再挖槽、不再换蓝色耗材。
-    """
-    meshes = []
-    PROUD, EMBED = 0.10, 0.03
-    for term, cy, xwall, side in SIDE_LABELS:
-        p2 = horizontal_side_polygon(term, cy, 7.0, ch=7.0, bold=0.10, flip_y=(side=='L'))
-        if side == 'R':  # 右壁 +X：x 从 xwall-0.03 到 xwall+0.10
-            x0 = xwall - EMBED
-        else:            # 左壁 -X：x 从 xwall-0.10 到 xwall+0.03
-            x0 = xwall - PROUD
-        # 2D 坐标 (y,z) -> 3D，沿 X 挤出 PROUD+EMBED
-        m = poly_extrude(p2, 0, PROUD + EMBED)
-        m.apply_transform(np.array([[0,0,1,x0],[1,0,0,0],[0,1,0,0],[0,0,0,1]], float))
-        meshes.append(m)
-    return merge_meshes(meshes)
+def build_side_inlay_B(xe, xw):
+    """底座侧壁蓝色齐平嵌字：挖槽 0.57mm 深、嵌件 0.55mm 厚、外面齐平凸 0.02mm。
+    xe/xw 为 B 板东/西壁面世界 x 坐标。返回 (挖槽网格列表, 嵌字合并网格)。"""
+    cutters, inlays = [], []
+    M = np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)
+    for term, cy in SIDE_TERMS_EAST:
+        p2 = horizontal_side_polygon(term, cy, SIDE_TEXT_Z, ch=SIDE_TEXT_CH, bold=0.10, flip_y=False)
+        cutters.append(poly_extrude(p2, xe - 0.57, xe + 0.05).apply_transform(M))
+        inlays.append(poly_extrude(p2, xe - 0.55, xe + 0.02).apply_transform(M))
+    for term, cy in SIDE_TERMS_WEST:
+        p2 = horizontal_side_polygon(term, cy, SIDE_TEXT_Z, ch=SIDE_TEXT_CH, bold=0.10, flip_y=True)
+        cutters.append(poly_extrude(p2, xw - 0.05, xw + 0.57).apply_transform(M))
+        inlays.append(poly_extrude(p2, xw - 0.02, xw + 0.55).apply_transform(M))
+    inlay = merge_meshes(inlays)
+    assert inlay.is_watertight, '侧壁嵌字非流形'
+    return cutters, inlay
 
 # ---------- 基座底面齐平说明文字 ----------
 # 从下方（-Z 朝 +Z）观察 B 板底面时，屏幕右 = +Y、屏幕上 = +X（右手基：Y×X=-Z）。
@@ -349,32 +346,22 @@ def build_screw_mesh():
 # ---------- 大尺寸加固连接结构 ----------
 # B 板顶面 z=10.94，A 板底面 z=0；外框精确对齐后装配偏移 A = B + (66.52, -0.44, -10.94)
 DX, DY, DZ = 66.52, -0.44, -10.94
-PIN_XY_B = [(86.0, 74.0), (132.0, 74.0), (86.0, 246.0), (132.0, 246.0)]
-BOLT_XY_B = [(86.0, 160.0), (132.0, 160.0)]
-
-def build_connectors_B():
-    """B 板上的 4 个大定位销（与主体一体成型）；已移除「南」「北」旁多余卡扣。"""
-    parts = []
-    for x, y in PIN_XY_B:
-        parts.append(trimesh.creation.cylinder(radius=4.0, height=5.0, sections=48).apply_translation([x, y, 10.94+2.5]))
-    return merge_meshes(parts)
+# 5 个螺栓孔位（B 系坐标）：东壁中间 1 个（西壁 (86,160) 与寒露刻字重叠已删）+ 四角 4 个
+SCREW_XY_B = [(132.0, 160.0), (86.0, 74.0), (132.0, 74.0), (86.0, 246.0), (132.0, 246.0)]
 
 def build_cutters_A():
-    """A 板需切除：4 个定位孔、2 个 M4 通孔+沉头（已移除旧卡扣槽）。"""
+    """A 板需切除：5 个「Ø4.5 通孔 + Ø8.7 沉头」螺栓孔（中间 1 + 四角 4，样式一致）。"""
     cutters = []
-    for x, y in PIN_XY_B:
-        xa, ya = x + DX, y + DY
-        cutters.append(trimesh.creation.cylinder(radius=4.25, height=5.6, sections=48).apply_translation([xa, ya, 2.8]))
-    for x, y in BOLT_XY_B:
+    for x, y in SCREW_XY_B:
         xa, ya = x + DX, y + DY
         cutters.append(trimesh.creation.cylinder(radius=2.25, height=4.6, sections=32).apply_translation([xa, ya, 2.0]))
         cutters.append(trimesh.creation.cylinder(radius=4.35, height=2.4, sections=32).apply_translation([xa, ya, 3.0]))
     return cutters
 
 def build_cutters_B(bottom_geom):
-    """B 板需切除：2 个 M4 通孔 + 顶面外缘 0.8mm 舌槽台阶 + 底面齐平文字槽。"""
+    """B 板需切除：5 个 Ø4.5 全高通孔 + 顶面外缘 0.8mm 舌槽台阶 + 底面齐平文字槽。"""
     cutters = []
-    for x, y in BOLT_XY_B:
+    for x, y in SCREW_XY_B:
         cutters.append(trimesh.creation.cylinder(radius=2.25, height=11.4, sections=32).apply_translation([x, y, 5.4]))
     # 顶面外缘台阶（宽 1.32mm、深 0.81mm），与 A 板定位裙边咬合
     step = box(78.80, 66.34, 139.08, 253.22).difference(box(80.26, 67.80, 137.62, 251.76))
@@ -447,12 +434,14 @@ def main():
     boardA_l = transform_mesh(boardA_w, np.linalg.inv(T_A0))
     set_obj_mesh(o7, '4', boardA_l)
 
-    # 2) B 板主体：切螺栓孔 + 顶面舌槽台阶 + 底面齐平文字槽，合并 4 个大定位销与白色侧壁字
+    # 2) B 板主体：切 5 个螺栓通孔 + 顶面舌槽台阶 + 底面齐平文字槽 + 侧壁嵌字槽
+    #    （v6.1：删除 4 个 Ø8 定位销；侧壁节气字改为蓝色齐平嵌字）
     bottom_geom = build_bottom_text_polygon()
     boardB_w = transform_mesh(obj_from_xml(o6, '32'), T_B0)
-    for cut in build_cutters_B(bottom_geom):
+    xe, xw = boardB_w.bounds[1][0], boardB_w.bounds[0][0]   # 东/西壁面世界 x
+    side_cutters, side_inlay = build_side_inlay_B(xe, xw)
+    for cut in build_cutters_B(bottom_geom) + side_cutters:
         boardB_w = trimesh.boolean.difference([boardB_w, cut], engine='manifold')
-    boardB_w = trimesh.boolean.union([boardB_w, build_connectors_B(), build_white_side_text_B()], engine='manifold')
     assert boardB_w.is_watertight, 'B 板布尔后非流形'
     boardB_l = transform_mesh(boardB_w, np.linalg.inv(T_B0))
     set_obj_mesh(o6, '32', boardB_l)
@@ -485,7 +474,7 @@ def main():
         if pt.attrib.get('id') == '2':
             cfg3.remove(pt)
 
-    # 3) 蓝色嵌字部件（A 板刻度字 + B 板底面说明文字，世界坐标）
+    # 3) 蓝色嵌字部件（A 板刻度字 + B 板底面说明文字 + B 板侧壁节气字，世界坐标）
     inlayA_local = inlayA_mesh
     inlayB_local = poly_extrude(bottom_geom, 0.0, BOTTOM_DEPTH)
     assert inlayA_local.is_watertight and inlayB_local.is_watertight
@@ -496,13 +485,15 @@ def main():
     vres = ET.SubElement(v4_root, NS+'resources')
     vres.append(mesh_to_xml_obj(inlayA_local, '100', '蓝色节气刻字_刻度板'))
     vres.append(mesh_to_xml_obj(inlayB_local, '101', '蓝色底面说明文字_北京版'))
+    vres.append(mesh_to_xml_obj(side_inlay, '102', '蓝色侧壁节气字_底座'))
     for o in vres.findall(NS+'object'):
         o.attrib[P+'UUID'] = f"00000{o.attrib['id']}-b206-40ff-9872-83e8017abed1"
     ET.SubElement(v4_root, NS+'build')
 
-    # 3b) 新增 2 颗独立打印的塑料锁紧螺栓（放在打印板左侧空位）
+    # 3b) 新增 5 颗独立打印的塑料锁紧螺栓（4 角 + 中间 1，放在打印板左侧空位）
     screw = build_screw_mesh()
-    for oid, tx, ty in [('60', 32.0, 170.0), ('61', 32.0, 210.0)]:
+    for oid, tx, ty in [('60', 32.0, 170.0), ('61', 32.0, 210.0), ('62', 32.0, 130.0),
+                        ('63', 32.0, 90.0), ('64', 32.0, 50.0)]:
         so = mesh_to_xml_obj(screw, oid, '塑料锁紧螺栓_M4')
         so.attrib[P+'UUID'] = f"00000{oid}-b206-40ff-9872-83e8017abed1"
         res.append(so)
@@ -525,10 +516,11 @@ def main():
         P+'path': '/3D/Objects/v6_inlay.model', 'objectid': '100',
         P+'UUID': '00000100-b206-40ff-9872-83e8017abed1',
         'transform': ' '.join(f'{v:.9g}' for v in np.linalg.inv(B31)[:3,:].T.reshape(-1))})
-    ET.SubElement(obj49.find(NS+'components'), NS+'component', {
-        P+'path': '/3D/Objects/v6_inlay.model', 'objectid': '101',
-        P+'UUID': '00000101-b206-40ff-9872-83e8017abed1',
-        'transform': ' '.join(f'{v:.9g}' for v in np.linalg.inv(B49)[:3,:].T.reshape(-1))})
+    for oid in ('101', '102'):
+        ET.SubElement(obj49.find(NS+'components'), NS+'component', {
+            P+'path': '/3D/Objects/v6_inlay.model', 'objectid': oid,
+            P+'UUID': f'00000{oid}-b206-40ff-9872-83e8017abed1',
+            'transform': ' '.join(f'{v:.9g}' for v in np.linalg.inv(B49)[:3,:].T.reshape(-1))})
 
     # 6) 同步 model_settings.config：A 板蓝色嵌字 2 号料，B 板与表片全白 1 号料
     cfg_map = {o.attrib['id']: o for o in cfg.findall('object')}
@@ -558,10 +550,20 @@ def main():
              '1 0 0 0 0 1 0 0 0 0 1 81.356075553010413 0 0 0 1')
     sync_cfg('49', [0,15,16], '101', len(inlayB_local.faces),
              '1 0 0 0 0 1 0 0 0 0 1 -30.206424446989594 0 0 0 1')
-    # 新增两颗螺栓的 config 对象与切片板实例
+    # 侧壁嵌字（102）：与 101 同为 B 板蓝色部件
+    co49 = cfg_map['49']
+    pt102 = ET.SubElement(co49, 'part', {'id': '102', 'subtype': 'normal_part',
+                                         'uuid': '00000102-b206-40ff-9872-83e8017abed1'})
+    ET.SubElement(pt102, 'metadata', {'key': 'name', 'value': '蓝色侧壁节气字'})
+    ET.SubElement(pt102, 'metadata', {'key': 'matrix', 'value': '1 0 0 0 0 1 0 0 0 0 1 -30.206424446989594 0 0 0 1'})
+    ET.SubElement(pt102, 'metadata', {'key': 'extruder', 'value': '2'})
+    ET.SubElement(pt102, 'mesh_stat', {'face_count': str(len(side_inlay.faces)), 'edges_fixed': '0',
+                                       'degenerate_facets': '0', 'facets_removed': '0',
+                                       'facets_reversed': '0', 'backwards_edges': '0'})
+    # 新增螺栓的 config 对象与切片板实例
     first_plate = cfg.find('plate')
     insert_idx = list(cfg).index(first_plate) if first_plate is not None else len(cfg)
-    for oid in ('60', '61'):
+    for oid in ('60', '61', '62', '63', '64'):
         co = ET.Element('object', {'id': oid})
         ET.SubElement(co, 'metadata', {'key': 'name', 'value': '塑料锁紧螺栓_M4'})
         ET.SubElement(co, 'metadata', {'key': 'extruder', 'value': '1'})
@@ -576,7 +578,7 @@ def main():
         insert_idx += 1
     plate_el = cfg.find('plate')
     if plate_el is not None:
-        for i, oid in enumerate(('60', '61')):
+        for i, oid in enumerate(('60', '61', '62', '63', '64')):
             mi = ET.SubElement(plate_el, 'model_instance')
             ET.SubElement(mi, 'metadata', {'key': 'object_id', 'value': oid})
             ET.SubElement(mi, 'metadata', {'key': 'instance_id', 'value': '0'})
@@ -607,13 +609,11 @@ def main():
         if m.attrib.get('name') == 'Title':
             m.text = '圭表 24节气观察工具（北京版 39.9°N · v6 修订版）'
         if m.attrib.get('name') == 'Description':
-            m.text = ('北京版 v6：刻度按北京正午影长公式重排（y=83.96+73.17·tan(39.9042°−δ)，'
-                      '夏至105.59/秋分145.15/冬至229.72，原版刻线经拟合证实为均匀装饰网格非天文值）；'
-                      '删除表片底轴插孔（插入方案几何上无法对位），底轴改为 Ø3.6×0.5mm 低坟包凸起，'
-                      '立起后悬空 0.17mm 不影响完全竖直，防倒摩擦由铰链轴销与轴座承担；'
-                      '底面说明文字换用 Hiragino 字体 14mm，全部笔画间隙 ≥0.49mm，糊字彻底解决；'
-                      '表片悬空文字已嵌入刀体。刻度板蓝色竖排齐平嵌字 + 底面单行蓝色齐平说明文字（AMS 第2料槽）；'
-                      '4×Ø8大定位销 + 2×塑料锁紧螺栓 + 0.8mm舌槽精准接缝。')
+            m.text = ('北京版 v6.1：删除与寒露刻字重叠的西列中间螺栓孔；4 个 Ø8 定位销孔改为'
+                      '「Ø4.5 通孔 + Ø8.7 沉头」并删除定位销，共 5×塑料锁紧螺栓（四角4+中间1）贯穿固定；'
+                      '侧壁节气字改为蓝色齐平嵌字并补全小寒/大寒/立春，24 节气齐全不重复；'
+                      '刻度按北京正午影长公式重排（y=83.96+73.17·tan(39.9042°−δ)）；'
+                      '底轴改 Ø3.6×0.5mm 低坟包，底面 Hiragino 14mm 无糊字，悬空文字已嵌入刀体。')
 
     def ser(root):
         s = ET.tostring(root, encoding='utf-8', xml_declaration=True)
@@ -639,7 +639,8 @@ def main():
     print('A board faces', len(boardA_l.faces), 'B board faces', len(boardB_l.faces),
           'gnomon faces', len(gnomon_w.faces))
     print('inlay A faces', len(inlayA_local.faces), 'bottom text faces', len(inlayB_local.faces),
-          'screw faces', len(screw.faces), 'B board watertight', boardB_w.is_watertight)
+          'side inlay faces', len(side_inlay.faces), 'screw faces', len(screw.faces),
+          'B board watertight', boardB_w.is_watertight)
 
 if __name__ == '__main__':
     main()
