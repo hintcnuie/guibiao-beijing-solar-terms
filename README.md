@@ -11,15 +11,15 @@
 ## 核心参数（北京天安门）
 
 - 纬度 φ = 39.9042°N，经度 λ = 116.4074°E，黄赤交角 ε = 23.4393°
-- 表高 H = 80 mm（竖直），受光面基准 y₀ = 70.2 mm
+- 受光面基准（足位）y₀ = 83.96 mm，有效表高 H = 73.17 mm（表顶 z 88.17 − 刻度面 z 15.0，v6 实测基准）
 - 节气 $k$ 太阳黄经 $\lambda_k = 90^\circ + 15^\circ k$，赤纬 $\delta_k = \arcsin(\sin\varepsilon\sin\lambda_k)$
 - 影长 $L_k = H\tan(\varphi - \delta_k)$，刻度位置 $y_k = y_0 + L_k$
 
 | 节气 | 正午高度 | 影长 L | 3MF Y |
 |---|---|---|---|
-| 夏至 | 73.535° | 23.64 mm | 93.84 mm |
-| 秋分 | 50.096° | 66.90 mm | 137.10 mm |
-| 冬至 | 26.656° | 159.36 mm | 229.56 mm |
+| 夏至 | 73.53° | 21.63 mm | 105.59 mm |
+| 秋分 | 50.10° | 61.19 mm | 145.15 mm |
+| 冬至 | 26.66° | 145.76 mm | 229.72 mm |
 
 真太阳时正午为北京时间 **11:58–12:20**（经度差 + 均时差）。完整 13 节气见 [圭表-北京刻度计算表.csv](deliverables/圭表-北京刻度计算表.csv)。
 
@@ -31,7 +31,8 @@
 | [一根竿子量出四季-圭表科普.html](deliverables/一根竿子量出四季-圭表科普.html) | 面向小学生 / 中学生的排版版科普文，含 3 幅自绘示意图、目录与 4 张数据表，可直接打印 |
 | [一根竿子量出四季-圭表科普.md](deliverables/一根竿子量出四季-圭表科普.md) | 同一篇文章的 Markdown 源，便于二次编辑 |
 | [圭表-北京刻度计算表.csv](deliverables/圭表-北京刻度计算表.csv) | 13 节气的黄经、赤纬、正午高度、影长、3MF Y 坐标与真太阳时正午 |
-| [圭表-北京版-39.9N.3mf](deliverables/圭表-北京版-39.9N.3mf) | 已校准的可打印 3MF（表片 80 mm、26 个文字/刻线按北京影长重排），经 BambuStudio 验证 3 件均 manifold |
+| [圭表-北京版-39.9N-v6修订版.3mf](deliverables/圭表-北京版-39.9N-v6修订版.3mf) | **最新版**：刻度按北京正午影长公式重排、糊字根因修复、5×螺栓贯穿固定、24 节气齐全；切片 Success 零警告（详见下方版本演进） |
+| [圭表-北京版-39.9N.3mf](deliverables/圭表-北京版-39.9N.3mf) | v1 初版（表高 80mm 旧基准）；历史版本 v2–v5 的 3MF 也在本目录 |
 
 > 网页和 HTML 文章下载到本地后用浏览器直接打开即可（无需联网、无需服务器）。
 
@@ -48,6 +49,18 @@ python3 code/md_to_html.py
 ```
 
 `build_beijing.py` 需要原始 3MF 作为输入，请从 [MakerWorld 原模型页](https://makerworld.com.cn/zh/models/1687095-gui-biao-24jie-qi-guan-chao-gong-ju?from=search#profileId-1854339) 下载后修改脚本中的 `SRC` 路径再运行。
+
+## 版本演进（每版一个 Issue + 一个 Commit）
+
+| 版本 | 主要改动 | Issue |
+|---|---|---|
+| v2 | 竖排放大蓝色齐平嵌字 + 大尺寸加固连接结构 | [#1](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/1) |
+| v3 | 移除冗余卡扣，侧壁节气字改白色微凸（基座单色打印） | [#2](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/2) |
+| v4 | 2 颗塑料锁紧螺栓 + 0.8mm 舌槽精准接缝 + 底面齐平说明文字 | [#3](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/3) |
+| v5 | 表片底轴降低、底面文字精简放大 | [#4](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/4) |
+| v6 | 糊字根因修复（glyphs 孔洞 bug）+ 底轴改低坟包 + 悬空文字嵌入 + 刻度按正午影长公式重排（足位 83.96 / 有效表高 73.17），拟合证实原版刻线为均匀装饰网格 | [#5](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/5) |
+| v6.1 | 删除与寒露重叠的孔、四角定位销改螺栓贯穿（5 颗）、侧壁补全 24 节气字 | [#6](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/6) |
+| v6.2 | 凹窗南北字顺时针旋转 90°（字顶朝北与影子一致）、侧壁字改白色凸出并下移（免多色换料）、删除小暑引线 | [#7](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/7) |
 
 ## 主题与太阳方位说明
 
