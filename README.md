@@ -61,6 +61,7 @@ python3 code/md_to_html.py
 | v6 | 糊字根因修复（glyphs 孔洞 bug）+ 底轴改低坟包 + 悬空文字嵌入 + 刻度按正午影长公式重排（足位 83.96 / 有效表高 73.17），拟合证实原版刻线为均匀装饰网格 | [#5](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/5) |
 | v6.1 | 删除与寒露重叠的孔、四角定位销改螺栓贯穿（5 颗）、侧壁补全 24 节气字 | [#6](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/6) |
 | v6.2 | 凹窗南北字顺时针旋转 90°（字顶朝北与影子一致）、侧壁字改白色凸出并下移（免多色换料）、删除小暑引线 | [#7](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/7) |
+| v6.3 | 表片刀面文字改蓝色齐平嵌字（不凸不凹）+ 上下盖接缝 ~1mm 误差修复（A 板外框补偿 0.874mm + 阶梯锥度裙边 + 1.45mm 深舌槽，螺栓孔坐标不变） | [#8](https://github.com/hintcnuie/guibiao-beijing-solar-terms/issues/8) |
 
 ## 主题与太阳方位说明
 
