@@ -11,8 +11,9 @@
 | `parts.py` | 结合 `Metadata/model_settings.config` 输出每个部件的中文名与世界坐标 |
 | `build_beijing.py` | **核心生成脚本**：烘焙表片缩短至 80 mm、按北京影长重排 26 个节气文字/刻线、更新 3MF 元数据、输出北京版 3MF 与节气 CSV |
 | `md_to_html.py` | 将 `article.md` 转为带目录、SVG 插图和公式排版的科普 HTML（`SUMMARY.md` 与文章中的路径需按本机调整） |
-| `interactive_template.html` | Three.js 单页模板，含 `/*__THREE_INLINE__*/` 占位符与全部场景/交互逻辑 |
+| `interactive_template.html` | Three.js 单页模板，含 `/*__THREE_INLINE__*/` 占位符与全部场景/交互逻辑（已按 v6.5 实物基准 H=74.698 mm / y₀=84.043 mm 校对） |
 | `build_interactive.py` | 把 `vendor/three.r128.min.js` 内联到模板，生成 `deliverables/圭表与二十四节气-ThreeJS互动演示.html` |
+| `verify_html_v65.py` | 读 v6.5 3MF 立起表片、逐三角形投影到圭面 z=7.5，实测 13 节气影长/刻线并与互动页旧值对比，输出 `html_vs_model_v65.csv` |
 | `article.md` | 科普文 Markdown 源（与 `deliverables/` 中的 md 一致） |
 | `Beijing_solar_terms.csv` | 计算表源副本 |
 
@@ -31,6 +32,6 @@ python3 build_interactive.py   # 生成离线互动网页
 δ_k = arcsin(sin 23.4393° · sin λ_k)
 α_k = 90° − φ + δ_k
 L_k = H / tan α_k = H · tan(φ − δ_k)
-y_k = y₀ + L_k                         北京：φ=39.9042°, H=80 mm, y₀=70.2 mm
+y_k = y₀ + L_k                         北京 v6.5：φ=39.9042°, H=74.698 mm, y₀=84.043 mm（v1 曾用 80 / 70.2）
 真太阳时正午 ≈ 12:00 + (120° − λ)/15° − 均时差/60
 ```

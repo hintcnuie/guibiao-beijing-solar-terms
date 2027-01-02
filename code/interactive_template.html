@@ -146,7 +146,7 @@ footer{margin-top:20px;color:var(--muted);font-size:.78rem;text-align:center}
     </select>
     <label>纬度 φ <input type="number" id="phiIn" min="-60" max="66" step="0.001" value="39.9042">°N</label>
     <label>经度 λ<sub>地</sub> <input type="number" id="lonIn" min="70" max="140" step="0.001" value="116.4074">°E</label>
-    <label>表高 H <input type="number" id="hIn" min="30" max="140" step="1" value="80">mm</label>
+    <label>表高 H <input type="number" id="hIn" min="30" max="140" step="any" value="74.698">mm</label>
     <label style="cursor:pointer"><input type="checkbox" id="oldTicks"> 叠加原版等距刻度</label>
   </div>
 </div>
@@ -167,7 +167,7 @@ footer{margin-top:20px;color:var(--muted);font-size:.78rem;text-align:center}
   <div class="card"><div class="k">太阳黄经 λ</div><div class="v" id="roLam">90.0°<small>黄道位置</small></div></div>
   <div class="card"><div class="k">太阳赤纬 δ</div><div class="v" id="roDec">+23.44°<small>直射纬度</small></div></div>
   <div class="card"><div class="k">正午太阳高度 α</div><div class="v" id="roAlt">73.54°</div></div>
-  <div class="card red"><div class="k">正午影长 L</div><div class="v" id="roLen">23.64<small>mm</small></div></div>
+  <div class="card red"><div class="k">正午影长 L</div><div class="v" id="roLen">22.08<small>mm</small></div></div>
   <div class="card"><div class="k">真太阳时正午</div><div class="v" id="roNoon">12:16<small>北京时间</small></div></div>
 </div>
 
@@ -183,15 +183,16 @@ footer{margin-top:20px;color:var(--muted);font-size:.78rem;text-align:center}
     <p><b>3. 影长：</b>直角三角形 <code>L = H / tan α = H · tan(φ − δ)</code>。若 φ &lt; δ（北回归线以南的夏天），L 为负，影子朝南！</p>
     <h3 style="margin-top:14px">为什么太阳在表的南侧、影子在北侧？</h3>
     <p>在北半球（只要纬度 φ &gt; 太阳赤纬 δ，北京全年如此），正午太阳总位于<b>正南天空</b>。阳光从南上方沿直线射向竖直的「表」，被表挡住的光线在北侧的「圭」上留下影子。把<b>太阳 → 表顶 → 影尖</b>连起来恰好是一条直线，这是光的<b>直线传播</b>，并不是折射。图中太阳画在表南侧仅作<b>方向示意</b>，不代表真实距离和大小比例。</p>
-    <h3 style="margin-top:14px">北京刻度对照（φ=39.9042°，H=80 mm，y₀=70.2 mm）</h3>
+    <h3 id="cmpTitle" style="margin-top:14px">北京刻度对照（φ=39.9042°，H=74.698 mm，y₀=84.043 mm · v6.5 实物基准）</h3>
     <table>
       <thead><tr><th>节气</th><th class="num">δ (°)</th><th class="num">影长 L (mm)</th><th class="num">3MF Y (mm)</th><th class="num">原版 Y (mm)</th></tr></thead>
       <tbody id="cmpBody"></tbody>
     </table>
+    <p style="font-size:.82em;color:var(--muted);margin-top:6px">默认表高 H=74.698 mm 为 v6.5 实物有效表高（削短后表顶北角 z=82.20 − 圭面 z=7.5）；y₀=84.043 mm 为立起表片北面（影起点）在刻度板坐标；3MF Y = y₀ + L，即刻度板上刻线与主影尖的坐标。</p>
   </div>
 </div>
 
-<footer>数据与《一根竿子量出四季》科普文、《圭表-北京刻度计算表.csv》、《圭表-北京版-39.9N.3mf》一致 · 节气日期按常见年份约略给出 · 拖动 3D 视图可自由观察</footer>
+<footer>数据与《一根竿子量出四季》科普文、《圭表-北京刻度计算表.csv》、《圭表-北京版-39.9N-v6修订版.3mf》（v6.5）一致 · 节气日期按常见年份约略给出 · 拖动 3D 视图可自由观察</footer>
 </div>
 
 <script>/*__THREE_INLINE__*/</script>
@@ -203,9 +204,12 @@ const TERMS=['立春','雨水','惊蛰','春分','清明','谷雨','立夏','小
 const MAJOR=new Set([0,3,6,9,12,15,18,21]);
 // 立春 λ=315°, 每节气 +15°（春分 0/360, 夏至 90, 秋分 180, 冬至 270）
 const LAM_OF={}; TERMS.forEach((t,i)=>LAM_OF[t]=(315+15*i)%360);
-const Y0=70.2, BOARD_LEN=186.6, OLD_LAST_Y=85.4+12.233*12;
+// v6.5 实物基准（圭表-北京版-39.9N-v6修订版.3mf）：
+//   Y0=84.043 = 立起表片北面（影子起点）在刻度板（A 板）坐标中的 y；地板南端 BOARD_S=66.043，北端 = BOARD_S+186.6
+//   DEFAULT_H=74.698 = 表顶北角 z=82.20 − 圭面 z=7.5（削短后有效表高）
+const Y0=84.043, BOARD_S=66.043, BOARD_LEN=186.6, BOARD_E=BOARD_S+BOARD_LEN, DEFAULT_H=74.698;
 
-let state={lam:90, phi:39.9042, lon:116.4074, H:80, playing:false, speed:15, oldTicks:false};
+let state={lam:90, phi:39.9042, lon:116.4074, H:DEFAULT_H, playing:false, speed:15, oldTicks:false};
 const $=id=>document.getElementById(id);
 const cssv=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
 const chex=k=>parseInt(cssv(k).replace('#',''),16);
@@ -219,12 +223,13 @@ const effectiveTheme=()=>themeMode==='system'?(mqDark.matches?'dark':'light'):th
 const declOf=lam=>Math.asin(Math.sin(EPS)*Math.sin(lam*DEG))/DEG;
 const LOf=(phi,H,dec)=>H*Math.tan((phi-dec)*DEG);
 const EoT=N=>{const B=2*Math.PI*(N-81)/364; return 9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B)};
-const TERM_DAYS=[[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21]];
+// 24 节气所在公历日期（按 λ=0,15,…,345 排列：春分、清明…冬至、小寒…惊蛰；常见年份约略日期，EoT 对 ±1 天不敏感）
+const DAY_OF=[[3,20],[4,5],[4,20],[5,6],[5,21],[6,6],[6,21],[7,7],[7,22],[8,7],[8,23],[9,7],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,21],[1,5],[1,20],[2,4],[2,19],[3,5]];
 function trueNoon(lam){
-  // 以最近节气日期估算年积日，仅用于演示真太阳时正午
-  const idx=clamp(Math.round((lam-90)/15),0,12);
-  const [m,d]=TERM_DAYS[idx];
-  const N=Math.round(new Date(Date.UTC(2026,m-1,d) - Date.UTC(2026,0,1))/86400000)+1;
+  // 取最近节气的公历日期估算年积日，仅用于演示真太阳时正午（v6.5 修正：全年 24 节气一一对应，不再把春、冬半年错用夏至日期）
+  const l0=LAM_OF[nearestTerm(lam)]%360;
+  const [m,d]=DAY_OF[Math.round(l0/15)%24];
+  const N=Math.round(new Date(Date.UTC(2026,m-1,d)) - Date.UTC(2026,0,1))/86400000+1;
   let min=12+(120-state.lon)*4/60-EoT(N)/60;
   let hh=Math.floor(min), mm=Math.round((min-hh)*60);
   if(mm===60){hh++;mm=0}
@@ -236,6 +241,7 @@ function nearestTerm(lam){
   return TERMS[best];
 }
 function fmtDec(d){return (d>=0?'+':'')+d.toFixed(2)+'°'}
+const fmtH=v=>(Math.round(v*1000)/1000).toString();
 
 /* ---------- 通用文字贴图（支持主题色变量） ---------- */
 const themedSprites=[]; // {sp, text, opt}
@@ -391,8 +397,8 @@ sceneG.add(new THREE.AmbientLight(0x9cb8e0,.75));
 const dirLight=new THREE.DirectionalLight(0xffe1a8,1.0); sceneG.add(dirLight);
 
 const S=0.1; // 1 world unit = 10 mm
-const Z0=(Y0-66.48)*S; // 表南侧受光面距板南端 ≈ 0.372（对应 3MF Y0=70.2 mm）
-const BLADE_T=0.22;    // 表片厚度（world unit）
+const Z0=(Y0-BOARD_S)*S; // 表片北面（影子起点）的刻度坐标 Y0 → 场景 z
+const BLADE_T=0.75;    // 表片厚度 7.5 mm（world unit；与 v6.5 实物一致）
 const BOARD_TOP=1.05;
 // 底板
 const base=new THREE.Mesh(new THREE.BoxGeometry(6.4,.55,BOARD_LEN*S+.4),
@@ -411,7 +417,7 @@ const southTag=textSprite('南侧 · 正午太阳在此（表受光面）',{font
 southTag.position.set(-3.9,BOARD_TOP+.35,-2.1); sceneG.add(southTag);
 const northTag=textSprite('北侧 · 影子延伸方向（圭）',{fontSize:30,colorVar:'--sprite-muted',scale:.0125});
 northTag.position.set(-3.9,BOARD_TOP+.35,16.8); sceneG.add(northTag);
-// 竖直表片（南侧受光面位于 z = Z0，高度随 H 变化）
+// 竖直表片（北面 = 影子起点位于 z = Z0，板厚向南展开；高度随 H 变化）
 const bladeMat=new THREE.MeshStandardMaterial({color:0x3a80c4,roughness:.45,metalness:.12});
 const blade=new THREE.Mesh(new THREE.BoxGeometry(3.8,8,BLADE_T),bladeMat);
 sceneG.add(blade);
@@ -440,7 +446,7 @@ function rebuildTicks(){
   for(let k=0;k<=12;k++){
     const lam=90+15*k, dec=declOf(lam), L=LOf(phi,Hcm,dec);
     const z=Z0+L*S;
-    const inside=z<=BOARD_LEN*S-.1 && z>=-.1;
+    const inside=z<=BOARD_LEN*S-.05 && z>=0;
     const tname=['夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'][k];
     const major=(k%3===0);
     const tick=line([new THREE.Vector3(-(major?2.2:1.75),BOARD_TOP+.02,z),new THREE.Vector3((major?2.2:1.75),BOARD_TOP+.02,z)],
@@ -453,7 +459,7 @@ function rebuildTicks(){
     }
     // 原版等距刻度（y = 85.4 + 12.233k），换算到当前板坐标
     if(state.oldTicks){
-      const zOld=(85.4+12.233*k-66.48)*S;
+      const zOld=(85.4+12.233*k-BOARD_S)*S;
       const ot=line([new THREE.Vector3(-2.6,BOARD_TOP+.055,zOld),new THREE.Vector3(-1.1,BOARD_TOP+.055,zOld)],chex('--tick-old'),.85);
       oldTickGroup.add(ot);
       const osp=textSprite(tname,{fontSize:24,colorVar:'--tick-old',scale:.0052,register:false});
@@ -490,9 +496,9 @@ function drawChart(){
     });
   }
   grid();
-  // 原版等距刻度（只对应夏至→冬至 λ∈[90,270]，换算成等效影长 y_old-70.2）
+  // 原版等距刻度（只对应夏至→冬至 λ∈[90,270]，换算成相对表片北面 Y0 的等效影长 y_old−Y0）
   cctx.save();cctx.setLineDash([6,5]);cctx.strokeStyle=cssv('--chart-old');cctx.lineWidth=2;cctx.beginPath();
-  for(let l=90;l<=270;l+=2){const v=(85.4+12.233*(l-90)/15)-70.2; l===90?cctx.moveTo(X(l),Y(v)):cctx.lineTo(X(l),Y(v))}
+  for(let l=90;l<=270;l+=2){const v=(85.4+12.233*(l-90)/15)-Y0; l===90?cctx.moveTo(X(l),Y(v)):cctx.lineTo(X(l),Y(v))}
   cctx.stroke();cctx.restore();
   // 真实影长曲线
   cctx.strokeStyle=cssv('--chart-curve');cctx.lineWidth=3;cctx.beginPath();
@@ -526,6 +532,7 @@ function buildTermButtons(){
 }
 function buildCompareTable(){
   const body=$('cmpBody'); body.innerHTML='';
+  $('cmpTitle').textContent=`刻度对照（φ=${state.phi.toFixed(3)}°，H=${fmtH(state.H)} mm，y₀=${Y0} mm · v6.5 实物基准）`;
   for(let k=0;k<=12;k++){
     const lam=90+15*k, dec=declOf(lam), L=LOf(state.phi,state.H,dec);
     const tn=['夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'][k];
@@ -553,18 +560,18 @@ function update(){
   setLine(sunRay,new THREE.Vector3(ex,0,ez),new THREE.Vector3(0,0,0));
   rayLabel.position.set(ex*.5,.45,ez*.5);
   earthLabel.position.set(ex, -1.7, ez);
-  const facing = Math.sin(lr)*Math.sin(EPS)>0 ? '北极倾向太阳（北半球夏半年）' : '北极背离太阳（北半球冬半年）';
+  const facing = Math.abs(dec)<0.01 ? '太阳直射赤道（春分/秋分，昼夜等长）' : (dec>0 ? '北极倾向太阳（北半球夏半年）' : '北极背离太阳（北半球冬半年）');
   $('hudSpace').innerHTML=`太阳黄经 <b>${lam.toFixed(1)}°</b> · 赤纬 <b>${fmtDec(dec)}</b>（直射 ${fmtDec(dec)} 纬度）｜${facing}<br>地轴始终倾斜 <b>23.44°</b>；地球绕黄道公转一周 = 一个回归年，24 节气各占 15°。`;
   // 右：表高、太阳方向、连续直线光线与影子
   // 坐标约定：+Y 向上，+Z 向北（圭延伸方向），−Z 向南（正午太阳所在方向）
   const h=Hgt*S;
-  blade.scale.y=h/8; blade.position.set(0,BOARD_TOP+h/2,Z0+BLADE_T/2); // 受光面（南面）位于 z=Z0
+  blade.scale.y=h/8; blade.position.set(0,BOARD_TOP+h/2,Z0-BLADE_T/2); // 北面（影起点）位于 z=Z0，板厚向南展开
   bladeTopLine.position.set(0,BOARD_TOP+h,Z0);
   const a=alpha*DEG;
   // 从表顶指向太阳的单位向量：(0, sin α, −cos α)
   // φ>δ 时 cos α>0 → −cos α<0（太阳在正南）；φ<δ 时 cos α<0 → 太阳偏北
   const dir=new THREE.Vector3(0,Math.sin(a),-Math.cos(a));
-  const top=new THREE.Vector3(0,BOARD_TOP+h,Z0);            // 投下影子的表顶南沿
+  const top=new THREE.Vector3(0,BOARD_TOP+h,Z0);            // 投下影子的表顶北沿
   const tip=new THREE.Vector3(0,BOARD_TOP,Z0+L*S);          // 影尖（北侧，L<0 时在南侧）
   const sunPos=top.clone().addScaledVector(dir,3.8);        // 太阳为方向示意，非真实距离
   sunG.position.copy(sunPos);
@@ -585,12 +592,12 @@ function update(){
   setSpriteText(tipLabel,`${term} ${Math.abs(L).toFixed(1)}mm`,
     {fontSize:40,color:'#fff',bg:L<0?'rgba(160,70,140,.95)':'rgba(180,55,45,.95)',scale:.0155});
   let warn='';
-  if(Math.abs(L)>BOARD_LEN+Z0/S-Y0 && L>0) warn=`<span class="warn">⚠ 冬至影长超出刻度板！需加长圭或降低表高</span>`;
+  if(L>0 && Y0+L>BOARD_E) warn=`<span class="warn">⚠ ${term} 影长超出刻度板北端（Y=${(Y0+L).toFixed(1)} mm > ${BOARD_E.toFixed(1)} mm）！需加长圭或降低表高</span>`;
   if(L<0) warn=`<span class="warn">⚠ 太阳在头顶偏北，影子落到表的南侧（圭需向南延伸）</span>`;
   const sideNote=(phi>dec)?'太阳位于正南天空，影子投向北侧':(phi<dec?'太阳偏北，影子投向南侧':'太阳直射头顶，影子近乎为零');
-  $('hudGnomon').innerHTML=`${phi.toFixed(3)}°N，表高 <b>${Hgt.toFixed(0)} mm</b> · ${sideNote}，太阳高度 <b>${alpha.toFixed(2)}°</b> → 影长 <b>${Math.abs(L).toFixed(2)} mm</b><br>`
+  $('hudGnomon').innerHTML=`${phi.toFixed(3)}°N，表高 <b>${fmtH(Hgt)} mm</b> · ${sideNote}，太阳高度 <b>${alpha.toFixed(2)}°</b> → 影长 <b>${Math.abs(L).toFixed(2)} mm</b><br>`
     +`太阳—表顶—影尖在同一直线上（光沿直线传播，不是折射）；太阳图标仅作方向示意，非真实距离与比例。<br>`
-    +`${warn||`影尖落在距表南面 ${(Y0+Math.abs(L)).toFixed(2)} mm 处；刻线按 L = H·tan(φ−δ) 非等距排布。`}`;
+    +`${warn||`影尖落在刻度坐标 Y = ${(Y0+Math.abs(L)).toFixed(2)} mm 处；刻线按 L = H·tan(φ−δ) 非等距排布。`}`;
   drawChart();
 }
 function setLam(v){state.lam=((v%360)+360)%360; update()}
@@ -608,7 +615,7 @@ $('citySel').onchange=e=>{
   rebuildTicks();buildCompareTable();update();
 };
 function onInput(){state.phi=parseFloat($('phiIn').value)||39.9042;state.lon=parseFloat($('lonIn').value)||116.4074;
-  state.H=clamp(parseFloat($('hIn').value)||80,30,140);$('citySel').value='custom';rebuildTicks();buildCompareTable();update()}
+  state.H=clamp(parseFloat($('hIn').value)||DEFAULT_H,30,140);$('citySel').value='custom';rebuildTicks();buildCompareTable();update()}
 $('phiIn').oninput=onInput; $('lonIn').oninput=onInput; $('hIn').oninput=onInput;
 
 /* ================= 主题切换 ================= */
